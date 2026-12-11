@@ -17,7 +17,12 @@
     loaderDone = true; window.__sfLoaderDone = true; document.dispatchEvent(new Event("sf:loader-done")); tryStart();
   }
   let seen = false; try { seen = sessionStorage.getItem("sf_seen") === "1"; } catch (e) {}
-  if (!loader || reduce || seen || location.hash) { if (loader) loader.remove(); finishLoader(); }
+  const op = window.SFOpener;
+  if (op) {
+    if (reduce || seen || location.hash) { op.skip(); finishLoader(); }
+    else { document.body.classList.add("lock"); document.documentElement.classList.remove("op-pre"); op.intro(finishLoader); }
+  }
+  else if (!loader || reduce || seen || location.hash) { if (loader) loader.remove(); finishLoader(); }
   else {
     document.body.classList.add("lock");
     const nums = [...loader.querySelectorAll("b")], tg = [240, 120, 1000], bar = loader.querySelector(".l-bar i"), t0 = performance.now(), dur = 1700;

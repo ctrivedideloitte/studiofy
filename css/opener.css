@@ -1,0 +1,42 @@
+/* Studiofy opener, after boc.studio: a lime screen types the wordmark in, the wordmark shrinks into a strip,
+   the strip's lines fill in either side, then the screen closes down to the strip over the showreel.
+   On scroll the strip slides to the top and becomes the bar, until the main header takes over. */
+#opener { position: fixed; left: 0; right: 0; top: 0; z-index: 300; height: 100vh; height: 100svh; background: var(--lime); color: var(--ink); overflow: hidden; display: flex; align-items: center; pointer-events: none; transform: translateY(0); will-change: transform, height; }
+#opener.strip { height: 61px; transform: translateY(var(--op-mid, 0px)); z-index: 120; }
+#opener.strip.anim { transition: transform 450ms cubic-bezier(0.64, 0, 0.78, 0), height 450ms cubic-bezier(0.64, 0, 0.78, 0); }
+#opener.strip.anim.back { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+#opener.strip.top { transform: translateY(0); height: 38px; background: rgba(198, 243, 30, 0.97); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: auto; }
+#opener.strip.gone { transform: translateY(-100%); }
+#opener.closing { transition: height 750ms cubic-bezier(0.76, 0, 0.24, 1), transform 750ms cubic-bezier(0.76, 0, 0.24, 1); }
+
+/* the big wordmark, one slice per letter */
+.op-word { position: absolute; left: 50%; top: 50%; width: min(46vw, 760px); aspect-ratio: 1249 / 331; transform: translate(-50%, -50%); transform-origin: 50% 50%; }
+.op-word img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.op-word.shrink { transition: transform 650ms cubic-bezier(0.76, 0, 0.24, 1); }
+
+/* the strip line */
+.op-track { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center; white-space: nowrap; will-change: transform; visibility: hidden; }
+.op-unit { display: flex; align-items: center; gap: clamp(2rem, 1.5rem + 1.5vw, 3.125rem); padding-right: clamp(2rem, 1.5rem + 1.5vw, 3.125rem); flex-shrink: 0; }
+.op-unit img { height: 18px; width: auto; display: block; }
+.op-col { display: flex; flex-direction: column; font-size: 13px; line-height: 16px; white-space: nowrap; }
+.op-col b { font-weight: 600; }
+.op-col span { font-weight: 500; }
+.op-in { opacity: 0; }
+.op-in.on { animation: opIn 350ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes opIn { from { opacity: 0; } to { opacity: 1; } }
+#opener.strip.top .op-track { opacity: 0; transition: opacity 200ms; }
+
+/* the bar, once the strip is at the top */
+.op-bar { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; opacity: 0; visibility: hidden; }
+.op-bar a.op-home img { height: 13px; width: auto; display: block; }
+.op-bar nav { display: flex; gap: clamp(16px, 2vw, 30px); }
+.op-bar nav a { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; line-height: 1; color: var(--ink); }
+.op-bar nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+#opener.strip.top .op-bar { visibility: visible; animation: opBar 400ms cubic-bezier(0.4, 0, 0.2, 1) 300ms both; }
+@keyframes opBar { from { opacity: 0; } to { opacity: 1; } }
+
+/* the strip carries the wordmark now, so the reel's own one steps aside */
+body.has-opener .reel-ui > img { visibility: hidden; }
+@media (max-width: 860px) { #opener.strip { height: 60px; } #opener.strip.top { height: 48px; } .op-bar nav { display: none; } .op-word { width: 72vw; } }
+@media (prefers-reduced-motion: reduce) { #opener, #opener * { transition: none !important; animation: none !important; } }
+html.op-pre body::after { content: ""; position: fixed; inset: 0; z-index: 299; background: var(--lime); }
