@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studiofy — Deloitte India's design studio</title>
+<meta name="description" content="Studiofy: to take a hard problem and leave it simple, useful and beautiful. 240 designers, one creative practice.">
+<link rel="icon" href="assets/logo-mark-black.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/styles.css?v=1810502200">
+<link rel="stylesheet" href="css/wave1.css?v=1810502200">
+<link rel="stylesheet" href="css/wave2.css?v=1810502200">
+<link rel="stylesheet" href="css/wave4.css?v=1810502200">
+<link rel="stylesheet" href="css/wave5.css?v=1810502200">
+<link rel="stylesheet" href="css/film.css?v=1810502200">
+<script>try{if(sessionStorage.getItem("sf_pt"))document.documentElement.classList.add("pt-in")}catch(e){}</script>
+<script src="js/scene.js?v=1810502200"></script>
+</head>
+<body data-page="home">
+
+<div id="loader" aria-hidden="true">
+  <img class="l-mark" src="assets/logo-mark-black.png" alt="">
+  <div class="l-ready">Ready.</div>
+  <p class="l-line">Loading <b>0</b> designers, <b>0</b> industries and <b>0</b> stories…</p>
+  <div class="l-bar"><i></i></div>
+</div>
+
+<main id="main">
+
+  <!-- F1 · Hero: the definition -->
+  <div class="intro" id="intro"><div class="intro-sticky">
+  <section class="hero photoHero">
+    <div class="hero-photo"><img alt="A design studio lounge: a grey sofa with soft lime letters spelling studiofy, a drawing table, material swatches and a round lime rug" width="1536" height="864" fetchpriority="high" decoding="async"><script>(function(){var i=document.currentScript.previousElementSibling,s=window.SF_SCENE;if(i)i.src=s?s.end:"assets/hero/scenes/afternoon/end.webp"})()</script></div>
+    <h1 class="hero-sr">Studiofy</h1>
+    <div class="hero-center">
+      <p class="hero-tag">One <span class="hchip" aria-hidden="true"><img src="assets/photos/who-1.jpg" alt="" style="object-position:50% 38%"><img src="assets/photos/who-3.jpg" alt="" style="object-position:72% 40%"></span> team. One creative <span class="hchip" aria-hidden="true"><img src="assets/photos/who-2.jpg" alt="" style="object-position:70% 40%"><img src="assets/photos/ritual-2.jpg" alt="" style="object-position:75% 40%"></span> practice.</p>
+      <a class="btn" href="work.html">See the work<span class="ar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5"/></svg></span></a>
+    </div>
+  </section>
+  </div></div>
+
+
+  <!-- F2 · One paragraph, lit word by word as you scroll -->
+  <section class="statement wrap" id="statement" aria-label="How a project goes, in one paragraph">
+    <div class="stmt-sticky"><p class="stmt" id="stmt">Every brief arrives messy. We <em class="pill">listen</em> until we hear the one problem, <em class="pill">frame</em> it, <em class="pill">make</em> it, and <em class="pill">prove</em> it moved a number. What leaves is simple, useful and beautiful.</p></div>
+  </section>
+
+  <!-- F3 · What we do -->
+  <section class="section wrap" id="what">
+    <div class="two" style="align-items:end;margin-bottom:clamp(36px,5vw,80px)">
+      <h2 class="h-xl split">From the first interview to the last pixel.</h2>
+      <div class="stack"><p class="lede" data-reveal>Eight capabilities, one team. Each one has a project behind it.</p><div data-reveal style="--d:1"><a class="link-arrow" href="how-we-work.html">How we work</a></div></div>
+    </div>
+    <div class="stack-cards" data-render="capStack"></div>
+  </section>
+
+  <!-- F5 · Numbers: a pinned scroll story, 240 dots regroup to tell each statistic -->
+  <section class="stat-section"><div data-render="statStory"></div></section>
+
+  <!-- F6 · The work -->
+  <section class="section" style="padding-inline:0">
+    <div class="wrap" style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(30px,4vw,60px)">
+      <div class="stack" style="--gap:1.2rem"><h2 class="display split" style="font-size:clamp(3rem,9vw,9.6rem)">Proof, not portfolio.</h2><p class="lede" data-reveal>A few projects we'd show anyone. Each with the problem, the work, and the number that moved.</p></div>
+      <div class="stack" style="--gap:1.2rem" data-reveal>
+        <div class="ctrls"><button class="round" data-scroll="#homeCases" data-dir="prev" aria-label="Previous case study"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button><button class="round" data-scroll="#homeCases" data-dir="next" aria-label="Next case study"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button></div>
+        <a class="btn" href="work.html">All case studies<span class="ar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5"/></svg></span></a>
+      </div>
+    </div>
+    <div class="carousel" id="homeCases" data-render="caseCarousel"></div>
+  </section>
+
+  <!-- the "studio by studio, one photo each" reel (js/wave6.js, css/wave6.css) is taken out; to bring it back, restore this div and the two includes -->
+
+  <!-- Leadership: one card per studio lead (same as About) -->
+  <section class="section hl-sec" id="leadership" aria-label="Leadership"><div class="wrap"><h2 class="ldr-title split">Leadership.</h2><div data-render="homeLeadership"></div></div></section>
+
+  <!-- F8 · News & events -->
+  <section class="section wrap">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(30px,4vw,60px)"><h2 class="display split" style="font-size:clamp(3rem,9vw,9.6rem)">What’s happening now.</h2><div data-reveal><a class="link-arrow" href="news.html">All news &amp; events</a></div></div>
+    <div data-render="homeNews"></div>
+  </section>
+
+  <div class="bookend"><p class="sign" data-reveal="fade">Simple<span class="fstop">.</span></p></div>
+</main>
+<div id="site-footer"></div>
+
+
+<script src="js/data.js?v=1810502200"></script>
+<script src="js/app.js?v=1810502200"></script>
+<script src="js/wave1.js?v=1810502200"></script>
+<script src="js/wave2.js?v=1810502200"></script>
+<script src="js/wave4.js?v=1810502200"></script>
+<script src="js/wave5.js?v=1810502200"></script>
+<script>
+</script>
+<script src="js/hero-photo.js"></script>
+<script src="js/film.js?v=1810502200"></script>
+<script src="js/ambient.js?v=1810502200"></script>
+</body>
+</html>

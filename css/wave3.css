@@ -1,0 +1,76 @@
+/* Studiofy wave 3: the studios on a 3D map of India. Flat colour only (no gradients). */
+.cj { --cjbg: #0b0b0a; position: relative; height: calc(100svh + var(--zin, 0px) + (var(--n) + 1) * 70svh); }
+.cj-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; --mapw: 820px; }
+
+/* the map */
+.cj-cam { position: absolute; inset: 0; }
+.cj-map { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.cj-map svg { display: block; overflow: visible; max-width: none; }
+
+/* pins: dark, with a cream rim, so they show on every colour */
+.cj-pin { cursor: pointer; outline: none; }
+.cj-pin .pp { opacity: 0; }
+.cj-pin .mk { transform-origin: 0 0; transition: transform 350ms var(--ease); }
+.cj-pin .body { fill: var(--ink); stroke: #fff; stroke-width: 1.8; paint-order: stroke; transition: fill 250ms ease; }
+.cj-pin .num { font: 700 15px var(--font, "Inter Tight", system-ui, sans-serif); fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.cj-pin .base { fill: var(--ink); stroke: #fff; stroke-width: 1.4; }
+.cj-pin .pulse { fill: none; stroke: #fff; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.cj-pin .lbl { display: none; font: 600 15px var(--font, "Inter Tight", system-ui, sans-serif); fill: #fff; text-anchor: middle; paint-order: stroke; stroke: var(--cjbg); stroke-width: 4px; pointer-events: none; }
+.cj-pin.on .mk, .cj-pin.hl .mk { transform: scale(1.25); }
+.cj-pin.on .pulse, .cj-pin.hl .pulse { animation: cjPulse 1.8s var(--ease) infinite; }
+.cj-pin:hover .body, .cj-pin:focus-visible .body, .cj-pin.hl .body { fill: var(--c, var(--lime)); } .cj-pin:hover .num, .cj-pin.hl .num { fill: var(--ink); }
+@keyframes cjPulse { from { opacity: 0.9; transform: scale(0.5); } to { opacity: 0; transform: scale(2.8); } }
+
+
+/* the closing line once every studio is up */
+.cj-fin { position: absolute; left: 50%; bottom: 30px; translate: -50% 0; margin: 0; white-space: nowrap; font-size: clamp(1.05rem, 1.7vw, 1.7rem); font-weight: 800; letter-spacing: -0.012em; color: #fff; opacity: 0; transform: translateY(14px); transition: opacity 600ms var(--ease), transform 700ms var(--ease); pointer-events: none; }
+.cj-fin span { color: var(--lime); }
+.is-fin .cj-fin { opacity: 1; transform: none; }
+.cj-hud { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 26px; display: flex; justify-content: space-between; align-items: end; pointer-events: none; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
+.cj-hud span { transition: opacity 400ms var(--ease); } .is-fin .cj-hud span { opacity: 0; }
+.cj-hud b { display: block; font-size: clamp(2.2rem, 3.2vw, 3.4rem); font-weight: 800; letter-spacing: -0.02em; color: #fff; text-transform: none; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+
+/* tablets and phones: the map sits higher with names on the pins; only the studio just reached shows its card underneath */
+@media (max-width: 1000px) {
+  .cj { height: calc(100svh + var(--zin, 0px) + var(--n) * 56svh); }
+
+  .cj-pin .lbl { display: block; }
+  .cj-hud span { display: none; }
+  .cj-fin { bottom: 100px; }
+}
+@keyframes cjIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cj { height: auto; padding-block: 60px; } .cj-sticky { position: relative; height: auto; min-height: 92svh; }
+  .cj-pin .pp { opacity: 1; } .cj-pin .mk, .cj-fin { transition: none; } .cj-pin.on .pulse { animation: none; }
+}
+
+/* a lifted state is line art: one clean outline round the block and round its top, nothing coloured in (the dark inside only hides the lines behind it).
+   Its colour (and glow) is set from the script, white once the next studio is reached. */
+.cj-piece { --pc: #ffffff; }
+.cj-piece .lyS .ly { fill: none; stroke: var(--pc); stroke-width: 3.2px; stroke-opacity: 0.95; stroke-linejoin: round; }
+.cj-piece .lyF .ly { fill: #0b0b0a; stroke: none; }
+.cj-piece .tp { fill: #0b0b0a; stroke: var(--pc); stroke-width: 1.6px; stroke-opacity: 1; stroke-linejoin: round; }
+
+/* the studio you have reached: its logo and name, above the map (no cards) */
+.cj-head { position: absolute; left: 0; right: 0; top: clamp(84px, 11svh, 112px); height: clamp(64px, 6vw, 92px); pointer-events: none; }
+.cj-cur { position: absolute; left: 50%; top: 0; display: flex; align-items: center; gap: clamp(14px, 1.8vw, 26px); padding: clamp(10px, 1vw, 16px) clamp(22px, 2.4vw, 38px) clamp(10px, 1vw, 16px) clamp(18px, 2vw, 30px); border-radius: clamp(18px, 1.8vw, 26px); white-space: nowrap; color: #fff; text-decoration: none; background: #151513; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 18px 40px -18px rgba(0, 0, 0, 0.8); opacity: 0; transform: translate(-50%, 14px); transition: opacity 500ms var(--ease), transform 700ms var(--ease), box-shadow 300ms var(--ease); }
+.cj-cur.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.cj-cur h3 { font-size: clamp(1.9rem, 3.6vw, 3.9rem); font-weight: 800; letter-spacing: -0.015em; line-height: 0.95; }
+.cj-cur .cj-logo { display: block; width: auto; height: clamp(30px, 3.4vw, 50px); max-width: 20vw; object-fit: contain; filter: brightness(0) invert(1); }
+.cj-cur:hover { box-shadow: inset 0 0 0 2px #fff, 0 18px 40px -18px rgba(0, 0, 0, 0.8); }
+@media (max-width: 1000px) { .cj-head { top: 78px; height: 56px; } .cj-cur h3 { font-size: 1.7rem; } .cj-cur .cj-logo { height: 28px; } }
+@media (prefers-reduced-motion: reduce) { .cj-cur { transition: none; } }
+
+/* once the camera has pulled back the pins give way to cards: one small dark card per studio, holding just its logo, floating above its place */
+.cj-pin .lg { opacity: 0; pointer-events: none; transition: opacity 500ms var(--ease); }
+.cj-pin .cd { transform-origin: 0 0; transition: transform 350ms var(--ease); animation: cjFloat 4.2s ease-in-out infinite; }
+.cj-pin:nth-child(2n) .cd { animation-delay: -1.4s; } .cj-pin:nth-child(3n) .cd { animation-delay: -2.7s; }
+.cj-pin .cbg { fill: #151513; stroke: rgba(255, 255, 255, .26); stroke-width: 1.2px; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill 250ms ease, stroke 250ms ease; }
+.cj-pin .cd image { filter: brightness(0) invert(1); }
+.cj-pin.fin .lg { opacity: 1; pointer-events: auto; }
+.cj-pin.fin .mk, .cj-pin.fin .base, .cj-pin.fin .pulse, .cj-pin.fin .lbl { opacity: 0; animation: none; pointer-events: none; }
+.cj-pin .mk, .cj-pin .base { transition: opacity 400ms var(--ease), transform 350ms var(--ease); }
+.cj-pin.fin:hover .cd, .cj-pin.fin.hl .cd, .cj-pin.fin:focus-visible .cd { transform: scale(1.1); animation-play-state: paused; }
+.cj-pin.fin:hover .cbg, .cj-pin.fin.hl .cbg, .cj-pin.fin:focus-visible .cbg { fill: #1d1d1a; stroke: #fff; }
+@keyframes cjFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2.5px; } }
+@media (prefers-reduced-motion: reduce) { .cj-pin .cd { animation: none; } .cj-pin .lg { transition: none; } }

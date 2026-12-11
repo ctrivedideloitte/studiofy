@@ -1,0 +1,102 @@
+/* Studiofy wave 1: ideas taken from the reference sites and rebuilt in our own language
+   1 hero line with round photos · 2 compact pill nav and brush hover · 3 word-by-word statement
+   4 the four moves on a drawn path · 5 falling discs above the footer · 6 buttons that follow the cursor
+   7 lime circle between pages */
+
+/* ---------- 1. hero line with round photos ---------- */
+.hero-tag .hchip { display: inline-block; position: relative; width: 1.14em; height: 1.14em; margin: 0 0.1em; vertical-align: -0.22em; border-radius: 50%; overflow: hidden; background: #2a2a26; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 8px 22px rgba(0, 0, 0, 0.4); transform: scale(0); transition: transform 700ms var(--ease) 1500ms; }
+.hero-tag .hchip + .chip { transition-delay: 1700ms; }
+.photoHero.in .hero-tag .hchip { transform: scale(1); }
+.hero-tag .hchip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.18); transition: opacity 700ms var(--ease), transform 1400ms var(--ease); }
+.hero-tag .hchip img.on { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { .hero-tag .hchip { transform: none; transition: none; } .hero-tag .hchip img { transition: none; } }
+
+/* ---------- 2. compact pill nav ---------- */
+.bar .nav { overflow: hidden; max-width: 760px; transition: max-width 650ms var(--ease), opacity 350ms var(--ease), margin 650ms var(--ease); }
+.bar-dot { display: none; position: relative; width: 42px; height: 42px; margin-left: 4px; border-radius: 50%; background: var(--lime); color: var(--ink); flex: none; place-items: center; transition: transform 500ms var(--ease), width 500ms var(--ease), opacity 300ms, margin 500ms var(--ease); }
+.bar-dot i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: currentColor; transition: transform 500ms var(--ease); }
+.bar-dot i:nth-child(1) { transform: translate(-7px, 0); } .bar-dot i:nth-child(2) { transform: translate(0, 0); } .bar-dot i:nth-child(3) { transform: translate(7px, 0); }
+.bar-dot:hover i:nth-child(1) { transform: translate(-7px, -4px); } .bar-dot:hover i:nth-child(3) { transform: translate(7px, 4px); }
+@media (min-width: 861px) {
+  .header.compact .bar-dot { display: grid; }
+  .header.compact .bar:not(:hover):not(:focus-within):not(.pinned) .nav { max-width: 0; opacity: 0; margin-left: 0; }
+  .header.compact .bar:hover .bar-dot, .header.compact .bar:focus-within .bar-dot, .header.compact .bar.pinned .bar-dot { width: 0; opacity: 0; margin: 0; pointer-events: none; transform: scale(0.4); }
+  .header.compact .bar { padding-right: 8px; }
+}
+/* brush stroke under the nav links */
+.bar .nav a { position: relative; }
+.bar .nav a:hover { background: transparent; }
+.bar .nav a:hover, .bar .nav a:focus-visible { color: var(--text); }
+.bar .nav a .brush { display: none; }   /* the pink brush stroke under the links is taken out */
+.bar .nav a .brush path { fill: none; stroke: var(--accent); stroke-width: 2.8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 500ms var(--ease-io); }
+.bar .nav a:hover .brush path, .bar .nav a:focus-visible .brush path { stroke-dashoffset: 0; }
+.bar .nav a[aria-current="page"] .brush { display: none; }
+
+/* ---------- 3. statement, lit word by word ---------- */
+.statement { position: relative; height: 270svh; padding: 0 var(--gutter); }
+.stmt-sticky { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; }
+.stmt { font-size: clamp(2.1rem, 5.6vw, 6.4rem); font-weight: 600; letter-spacing: 0.01em; line-height: 1.04; max-width: min(100%, 26ch); text-wrap: balance; }
+.stmt .sw { color: rgba(255, 255, 255, 0.16); transition: color 450ms var(--ease); }
+.stmt .sw.lit { color: #fff; }
+.stmt .pill { display: inline-block; font-style: normal; font-size: 0.64em; letter-spacing: 0.01em; padding: 0.03em 0.5em 0.09em; margin: 0 0.06em; border-radius: 99px; background: var(--accent); color: var(--ink); vertical-align: 0.12em; transform: scale(0) rotate(-12deg); transform-origin: 50% 60%; transition: transform 650ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.stmt .pill.lit { transform: scale(1) rotate(var(--r, -3deg)); }
+.stmt .pill:nth-of-type(even) { --r: 2.5deg; }
+.stmt .sw .fstop { color: inherit; }
+.stmt .sw.lit .fstop { color: var(--accent); }
+@media (max-width: 860px) { .statement { height: 240svh; } .stmt { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .statement { height: auto; padding-block: clamp(70px, 10vw, 150px); } .stmt-sticky { position: static; height: auto; } .stmt .sw { color: #fff; transition: none; } .stmt .pill { transform: rotate(var(--r, -3deg)); transition: none; } }
+
+/* ---------- 4. the four moves on a drawn path ---------- */
+.pathflow { position: relative; margin-top: clamp(30px, 5vw, 80px); }
+.pf-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* the line eases in at the top and melts away after the last step instead of starting and stopping abruptly */
+.pathflow { --pf-in: 90px; --pf-out: 190px; }  /* --pf-out is set by wave1.js: the line fades out over this distance and ends at the top of the green panel */
+.pf-svg { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--pf-in), #000 calc(100% - var(--pf-out)), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 var(--pf-in), #000 calc(100% - var(--pf-out)), transparent 100%); }
+.pf-base, .pf-fill { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pf-base { stroke: rgba(255, 255, 255, 0.16); stroke-width: 3; stroke-dasharray: 2 9; }
+.pf-fill { stroke: var(--lime); stroke-width: 5; filter: drop-shadow(0 0 10px rgba(198, 243, 30, 0.4)); }
+.pf-list { list-style: none; margin: 0; padding: 0; position: relative; z-index: 1; }
+.pf-step { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: clamp(280px, 30vw, 400px); }
+.pf-step .pf-text { grid-column: 2; padding-left: clamp(34px, 5vw, 90px); max-width: 38rem; }
+.pf-step:nth-child(even) .pf-text { grid-column: 1; grid-row: 1; padding-left: 0; padding-right: clamp(34px, 5vw, 90px); justify-self: end; text-align: left; }
+.pf-node { position: absolute; top: 50%; left: 46%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.4); transition: background 500ms var(--ease), box-shadow 500ms var(--ease), transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pf-step:nth-child(even) .pf-node { left: 54%; }
+.pf-step.on .pf-node { background: var(--lime); box-shadow: 0 0 0 7px rgba(198, 243, 30, 0.22); transform: scale(1.18); }
+.pf-n { display: block; font-size: clamp(1.4rem, 2vw, 2.1rem); font-weight: 600; letter-spacing: -0.008em; color: var(--accent); }
+.pf-name { font-size: clamp(3rem, 6.4vw, 7.6rem); font-weight: 600; letter-spacing: -0.013em; line-height: 0.9; margin-top: 8px; color: rgba(255, 255, 255, 0.35); transition: color 600ms var(--ease), transform 700ms var(--ease); }
+.pf-step.on .pf-name { color: #fff; transform: translateX(6px); }
+.pf-desc { margin-top: 16px; max-width: 26ch; font-size: clamp(1rem, 1.25vw, 1.25rem); line-height: 1.34; letter-spacing: -0.01em; color: var(--muted); opacity: 0.55; transition: opacity 600ms var(--ease); }
+.pf-step.on .pf-desc { opacity: 1; }
+@media (max-width: 760px) {
+  .pf-step, .pf-step:nth-child(even) { grid-template-columns: 1fr; min-height: 250px; }
+  .pf-step .pf-text, .pf-step:nth-child(even) .pf-text { grid-column: 1; grid-row: 1; padding: 0 0 0 58px; justify-self: stretch; }
+  .pf-node, .pf-step:nth-child(even) .pf-node { left: 14px; }
+  .pf-name { font-size: clamp(2.8rem, 15vw, 4.6rem); }
+}
+@media (prefers-reduced-motion: reduce) { .pf-node, .pf-name, .pf-desc { transition: none; } }
+
+/* ---------- 5. discs falling onto the footer ---------- */
+.bookend { position: relative; }
+.bookend .discs { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+/* ---------- 6. buttons that follow the cursor ---------- */
+.btn { position: relative; isolation: isolate; overflow: hidden; --bf: var(--ink); --bft: var(--lime); transition: translate 700ms cubic-bezier(0.3, 1.7, 0.5, 1), transform var(--t-std) var(--ease), background var(--t-quick), color 350ms var(--ease), box-shadow var(--t-std) var(--ease); }
+.btn.ghost { --bf: var(--lime); --bft: var(--ink); }
+.btn.dark { --bf: var(--lime); --bft: var(--ink); }
+.btn.is-live { transition: translate 260ms var(--ease), transform var(--t-std) var(--ease), background var(--t-quick), color 350ms var(--ease), box-shadow var(--t-std) var(--ease); }
+.photoHero .hero-center .btn { transition: opacity 800ms var(--ease) 860ms, transform 800ms var(--ease) 860ms, translate 700ms cubic-bezier(0.3, 1.7, 0.5, 1), color 350ms var(--ease), background var(--t-quick); }
+.photoHero .hero-center .btn.is-live { transition: opacity 800ms var(--ease) 860ms, transform 800ms var(--ease) 860ms, translate 260ms var(--ease), color 350ms var(--ease), background var(--t-quick); }
+.btn .btn-fill { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--bf); z-index: -1; pointer-events: none; transform: scale(0); transition: transform 600ms var(--ease-io); }
+.btn.filling { color: var(--bft); }
+.btn.filling .btn-fill { transform: scale(var(--k, 20)); }
+.btn.filling .ar { background: var(--bft); color: var(--bf); }
+.btn .ar { transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1), background 350ms var(--ease), color 350ms var(--ease); }
+.btn .ar, .btn .lbl { will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .btn .btn-fill { display: none; } }
+
+/* ---------- 7. lime circle between pages ---------- */
+#pt { position: fixed; inset: 0; z-index: 300; background: var(--lime); pointer-events: none; display: grid; place-items: center; clip-path: circle(0px at 50% 50%); visibility: hidden; }
+#pt img { width: clamp(64px, 9vw, 120px); height: auto; opacity: 0; transform: scale(0.6); }
+html.pt-in::before { content: ""; position: fixed; inset: 0; z-index: 299; background: var(--lime); }
+/* home: the footer balls live on a fixed layer over the whole viewport (below the header and the reel chip) */
+.sky-balls { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 80; pointer-events: none; }

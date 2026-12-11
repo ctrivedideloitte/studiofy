@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — Studiofy</title>
+<meta name="description" content="Why a studio, and why now.">
+<link rel="icon" href="assets/logo-mark-black.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/wave1.css?v=1810502200">
+<link rel="stylesheet" href="css/wave2.css?v=1810502200">
+<link rel="stylesheet" href="css/wave4.css?v=1810502200">
+<script>try{if(sessionStorage.getItem("sf_pt"))document.documentElement.classList.add("pt-in")}catch(e){}</script>
+</head>
+<body data-page="about">
+<main id="main">
+<section class="page-head"><h1 class="display split">Why a studio, and why now.</h1><p class="lede" style="margin-top:28px" data-reveal>Our story, our recognition, and where we are going.</p></section>
+<section class="section wrap" style="padding-top:0"><div class="two"><h2 class="h-lg split">Our story.</h2><div class="stack"><p class="lede" style="color:#fff;max-width:40ch" data-reveal>Studiofy started as a small group of designers who shared a whiteboard and a habit of asking why. It's back, bigger: one team, one standard for how Deloitte India designs.</p><p class="small">Since then the group has grown into nine disciplines across the country, working to one set of habits.</p></div></div></section>
+<section class="section hl-sec" id="leadership" aria-label="Leadership"><div class="wrap"><h2 class="ldr-title split">Leadership.</h2><div data-render="homeLeadership"></div></div></section>
+<section class="section wrap" id="studios"><h2 class="h-lg split">Our studios.</h2><p class="lede" style="margin:24px 0 clamp(30px,5vw,70px);max-width:46ch" data-reveal>Seven studios, one standard.</p><div data-render="aboutStudios"></div></section>
+<section class="section wrap"><h2 class="h-lg split" style="margin-bottom:clamp(30px,5vw,70px)">Recognition.</h2><div id="recog"></div><p class="small" style="margin-top:16px">Awards, talks and papers, newest first.</p></section>
+<section class="section"><div class="panel on-lime" style="padding:clamp(28px,5vw,88px) var(--gutter)"><h2 class="display split" style="font-size:clamp(3rem,9vw,9.6rem);max-width:12ch">Where we’re going.</h2><p class="lede" style="margin-top:28px;color:rgba(11,11,10,.8)" data-reveal>To be known as the design team that proves its work: every project starts with a number, and ends by showing it moved.</p></div></section>
+</main>
+<div class="bookend"><p class="sign" data-reveal="fade">Onwards<span class="fstop">.</span></p></div>
+<div id="site-footer"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/wave1.js?v=1810502200"></script>
+<script src="js/wave2.js?v=1810502200"></script>
+<script src="js/wave4.js?v=1810502200"></script>
+<script>document.getElementById("recog").innerHTML=SF.recognition.map(r=>`<div class="recog" data-reveal><span class="y">${r[0]}</span><h3>${r[1]}</h3><span class="small">${r[2]}</span></div>`).join("");SFui.observeAll();</script>
+<script src="js/ambient.js?v=1810502200"></script>
+</body>
+</html>

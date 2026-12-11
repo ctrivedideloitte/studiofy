@@ -1,0 +1,38 @@
+/* Studiofy wave 6: studio by studio. One tilted photo in the middle, words on each side, the next studio rising in as you scroll. */
+.sx { position: relative; height: calc(100svh + (var(--n) - 1) * 70svh); }
+.sx-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(24px, 4.4vw, 80px); padding: 0 var(--gutter); background: var(--sx-bg, #f3f2ea); color: var(--sx-fg, #0b0b0a); transition: background-color 700ms var(--ease), color 700ms var(--ease); }
+.sx-stage[data-tone="cream"] { --sx-bg: #f3f2ea; --sx-fg: #0b0b0a; }
+.sx-stage[data-tone="ink"] { --sx-bg: #0b0b0a; --sx-fg: #ffffff; }
+.sx-stage[data-tone="lime"] { --sx-bg: #c6f31e; --sx-fg: #0b0b0a; }
+.sx-col { position: relative; display: grid; align-items: center; }
+.sx-col.l { justify-items: end; text-align: right; }
+.sx-col.r { justify-items: start; text-align: left; }
+.sx-tw { grid-area: 1 / 1; overflow: hidden; padding-bottom: 0.14em; }
+.sx-t { display: block; will-change: transform; font-size: clamp(1.5rem, 2.8vw, 3.2rem); font-weight: 600; letter-spacing: -0.016em; line-height: 0.96; text-transform: uppercase; }
+.sx-t span { display: block; }
+.sx-t sup { font-size: 0.26em; letter-spacing: 0; vertical-align: top; margin-left: 0.5em; position: relative; top: 0.35em; font-weight: 600; }
+.sx-cards { position: relative; width: clamp(200px, 25vw, 390px); aspect-ratio: 3 / 4; perspective: 1400px; }
+.sx-card { position: absolute; inset: 0; display: block; border-radius: 14px; overflow: hidden; background: #1a1a17; box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.55); will-change: transform, opacity; transform-origin: 50% 50%; pointer-events: none; }
+.sx-card.on { pointer-events: auto; }
+.sx-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sx-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(11, 11, 10, 0.5), transparent 40%); pointer-events: none; }
+.sx-card .sx-show { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); padding: 6px 12px; border-radius: 99px; background: rgba(11, 11, 10, 0.78); color: #fff; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0; transition: opacity 400ms var(--ease); }
+.sx-card:hover .sx-show, .sx-card:focus-visible .sx-show { opacity: 1; }
+.sx-count { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.sx-count b { font-weight: 600; }
+@media (max-width: 860px) {
+  .sx { height: calc(100svh + (var(--n) - 1) * 60svh); }
+  .sx-stage { grid-template-columns: 1fr; grid-template-rows: auto auto auto; align-content: center; justify-items: center; gap: 22px; }
+  .sx-cards { grid-row: 2; width: min(60vw, 42svh); }
+  .sx-col.l { grid-row: 1; justify-items: center; text-align: center; }
+  .sx-col.r { grid-row: 3; justify-items: center; text-align: center; }
+  .sx-t { font-size: clamp(1.5rem, 7vw, 2.3rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx { height: auto; }
+  .sx-stage { position: relative; height: auto; display: block; padding-block: 60px; }
+  .sx-col { display: none; }
+  .sx-cards { width: auto; aspect-ratio: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .sx-card { position: relative; aspect-ratio: 3 / 4; inset: auto; }
+  .sx-count { display: none; }
+}
