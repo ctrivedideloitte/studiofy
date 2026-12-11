@@ -70,11 +70,11 @@
   }
 
   /* scroll: middle <-> top bar; hands over to the main header */
-  const hdr = () => document.getElementById("hdr");
+  const hdr = () => document.getElementById("hdr"), noReel = !document.getElementById("intro");
   function onScroll() {
     if (!el.classList.contains("strip") || introOn) return;
     const h = hdr(), headerOn = h && !h.classList.contains("hide");
-    const atTop = scrollY > 2;
+    const atTop = noReel || scrollY > 2;
     el.classList.add("anim");
     el.classList.toggle("back", !atTop);
     el.classList.toggle("top", atTop);

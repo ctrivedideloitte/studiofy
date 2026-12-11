@@ -7,7 +7,8 @@
 
 /* ---------- 1. statement: big cut word on top, the paragraph smaller on the right ---------- */
 .statement.neu .stmt-sticky { display: block; position: sticky; top: 0; height: 100svh; }
-.neu-word { position: absolute; left: clamp(12px, 1.4vw, 20px); right: clamp(12px, 1.4vw, 20px); top: clamp(10px, 1.2vw, 20px); color: var(--lime); }
+.neu-word { position: absolute; left: clamp(12px, 1.4vw, 20px); right: clamp(12px, 1.4vw, 20px); top: calc(38px + clamp(10px, 1.2vw, 20px)); color: var(--lime); }
+@media (max-width: 860px) { .neu-word { top: 92px; } }
 .neu-word svg { display: block; width: 100%; height: auto; overflow: visible; }
 .neu-word text { font-family: var(--neu-sans); font-weight: 800; fill: currentColor; }
 .statement.neu .stmt { position: absolute; left: 50%; right: var(--gutter); top: 52%; transform: translateY(-50%); max-width: 22ch; font-family: var(--neu-sans); font-weight: 400; font-size: clamp(1.7rem, 3vw, 3.4rem); line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; }

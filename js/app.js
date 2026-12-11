@@ -1241,6 +1241,7 @@
   let ticking = false;
   function onScroll() {
     const vh = innerHeight;
+    if (page === "home" && hdr && !heroEl) hdr.classList.toggle("hide", innerWidth > 860);   /* no hero: on desktop the opener strip is the bar */
     if (page === "home" && hdr && heroEl) hdr.classList.toggle("hide", innerWidth > 860 && scrollY < (document.getElementById("intro") && !reduce ? document.getElementById("intro").offsetHeight - vh : heroEl.offsetHeight * 0.55) * 0.97);
     stackCards.forEach((c, i) => {
       const n = stackCards[i + 1]; if (!n || reduce) return;
@@ -1362,7 +1363,7 @@
   new MutationObserver(() => chip.classList.toggle("away", document.body.classList.contains("lock") && !modal.classList.contains("open"))).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
   /* home: the first screen IS the showreel. Scroll shrinks it into the chip and reveals the hero. */
-  if (page === "home" && !reduce) {
+  if (page === "home" && !reduce && $("#intro")) {
     const intro = $("#intro"), sticky = $(".intro-sticky"), reel = document.createElement("div");
     reel.className = "reel-hero"; reel.setAttribute("aria-label", "Studiofy showreel");
     reel.innerHTML = `<div class="reel-host"></div><div class="reel-ui"><img src="assets/logo-word-white.png?v=3" alt="Studiofy" width="113" height="30"><span class="reel-scroll"><span>Scroll</span>${icon("down", 20)}</span></div>`;

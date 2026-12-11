@@ -6,9 +6,9 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const hero = document.querySelector(".hero"), loader = document.getElementById("loader");
-  if (!hero) return;
+  if (!hero && !window.SFOpener) return;
   let loaderDone = false, revealed = !!window.__sfRevealed || !document.getElementById("intro") || reduce, started = false;
-  function tryStart() { if (started || !loaderDone || !revealed) return; started = true; hero.classList.add("in"); }
+  function tryStart() { if (started || !loaderDone || !revealed) return; started = true; if (hero) hero.classList.add("in"); }
   document.addEventListener("sf:reveal", () => { revealed = true; tryStart(); });
   function finishLoader() {
     document.body.classList.remove("lock");
