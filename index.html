@@ -23,7 +23,9 @@
 
 <main id="main">
 
-  <!-- F1 · the hero (showreel + "studiofy" sofa film) is taken out: the page opens on the statement fold -->
+  <!-- F1 · Showreel behind the opener strip. On scroll it shrinks into the corner chip and the statement fold slides up under it.
+       (the "studiofy" 3D letters / sofa hero is taken out) -->
+  <div class="intro intro-reel" id="intro"><div class="intro-sticky"></div></div>
 
   <!-- F2 · One paragraph, lit word by word as you scroll -->
   <section class="statement neu" id="statement" aria-label="How a project goes, in one paragraph">
@@ -32,10 +34,19 @@
       <p class="stmt" id="stmt">Every brief arrives messy. We <em class="pill">listen</em> until we hear the one problem, <em class="pill">frame</em> it, <em class="pill">make</em> it, and <em class="pill">prove</em> it moved a number. What leaves is simple, useful and beautiful.</p></div>
   </section>
 
-  <!-- F3 · Pillars: six columns rise into place (js/pillars.js, css/neu.css) -->
-  <section class="pl-sec" id="what" aria-label="Our pillars">
+  <!-- F3 · What we do: the capability cards -->
+  <section class="section wrap" id="what">
+    <div class="two" style="align-items:end;margin-bottom:clamp(36px,5vw,80px)">
+      <h2 class="h-xl split">From the first interview to the last pixel.</h2>
+      <div class="stack"><p class="lede" data-reveal>Eight capabilities, one team. Each one has a project behind it.</p><div data-reveal style="--d:1"><a class="link-arrow" href="how-we-work.html">How we work</a></div></div>
+    </div>
+    <div class="stack-cards" data-render="capStack"></div>
+  </section>
+
+  <!-- F4 · Pillars: six columns rise into place (js/pillars.js, css/neu.css). DUMMY CONTENT until the real six pillars come in -->
+  <section class="pl-sec" id="pillars" aria-label="Our pillars">
     <div class="pl-sticky">
-      <div class="pl-top"><span class="pl-count">01 &rarr; 06</span><h2 class="pl-kicker">From the first interview to the last pixel.</h2><a class="pl-pill" href="how-we-work.html">How we work</a></div>
+      <div class="pl-top"><span class="pl-count">01 &rarr; 06</span><h2 class="pl-kicker">Our pillars</h2><a class="pl-pill" href="how-we-work.html">How we work</a></div>
       <div class="pl-cols" data-render="pillars"></div>
     </div>
   </section>

@@ -1,7 +1,7 @@
 /* Home: the six pillars, after neutomni.com's process columns.
    The section pins; the columns slide up from the bottom, then rise one after another until they all stand
    full height. Each column ends with a link through to its pillar.
-   PLACEHOLDER: until Shaon's six pillars come in, the first six capabilities from data.js stand in. */
+   DUMMY CONTENT: until the real six pillars come in, every column says "Pillar name". Add SF.pillars = [[name, line], ...] in data.js to replace it. */
 (function () {
   const host = document.querySelector("[data-render='pillars']");
   if (!host || !window.SF) return;
@@ -10,7 +10,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = t => 1 - Math.pow(1 - t, 3);
-  const pillars = (SF.pillars || SF.capabilities.slice(0, 6)).map(c => ({ name: c[0], line: c[1], href: c.href || "how-we-work.html" }));
+  const pillars = (SF.pillars || [1, 2, 3, 4, 5, 6].map(i => ["Pillar name", "One line about this pillar goes here. Dummy text."])).map(c => ({ name: c[0], line: c[1], href: c.href || "how-we-work.html" }));
   const arrow = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h10M7 2l4 4-4 4"/></svg>';
 
   host.innerHTML = pillars.map((p, i) => {
