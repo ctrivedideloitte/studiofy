@@ -1,0 +1,27 @@
+/* Statement fold: the two E bars under EXPERIENCE run a continuous strip of photos (marquee). */
+(function () {
+  const bars = document.querySelectorAll(".neu-bar-track");
+  if (!bars.length) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const N = 22, imgs = [...Array(N).keys()].map(i => `assets/strip/s${String(i).padStart(2, "0")}.jpg`);
+  bars.forEach((t, k) => {
+    const order = k ? imgs.slice(11).concat(imgs.slice(0, 11)) : imgs;     // the two bars show different photos side by side
+    t.innerHTML = (order.map(src => `<img src="${src}" alt="" loading="lazy" decoding="async">`).join("")).repeat(2);
+  });
+  if (reduce) return;
+  const state = [...bars].map((t, k) => ({ t, x: -k * 37, w: 0 }));
+  let last = 0;
+  function tick(now) {
+    const dt = last ? Math.min(64, now - last) : 16; last = now;
+    for (const s of state) {
+      if (!s.w) s.w = s.t.scrollWidth / 2;
+      const h = s.t.parentElement.clientHeight || 30;
+      s.x -= (h * 1.4) * dt / 1000;                  // speed scales with the bar size
+      if (s.w && s.x <= -s.w) s.x += s.w;
+      s.t.style.transform = `translate3d(${s.x}px,0,0)`;
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", () => state.forEach(s => s.w = 0));
+  requestAnimationFrame(tick);
+})();

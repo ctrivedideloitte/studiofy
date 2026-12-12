@@ -78,7 +78,7 @@
     el.classList.add("anim");
     el.classList.toggle("back", !atTop);
     el.classList.toggle("top", atTop);
-    el.classList.toggle("gone", !!headerOn && atTop);
+    el.classList.toggle("gone", atTop && (!!headerOn || !noReel));   /* home: no bar over the folds, the strip just leaves */
   }
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", () => { setMid(); if (running || el.classList.contains("strip")) { const k = build(); centerOn(Math.floor(k / 2)); track.querySelectorAll(".op-in").forEach(n => n.classList.add("on")); } }, { passive: true });

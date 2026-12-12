@@ -1241,7 +1241,7 @@
   let ticking = false;
   function onScroll() {
     const vh = innerHeight;
-    if (page === "home" && hdr && !heroEl) hdr.classList.toggle("hide", innerWidth > 860);   /* no hero: on desktop the opener strip is the bar */
+    if (page === "home" && hdr && !heroEl) { const st = document.getElementById("statement"); hdr.classList.toggle("hide", innerWidth > 860 && (!st || st.getBoundingClientRect().bottom > 60)); }   /* home: no header until the statement fold has passed */
     if (page === "home" && hdr && heroEl) hdr.classList.toggle("hide", innerWidth > 860 && scrollY < (document.getElementById("intro") && !reduce ? document.getElementById("intro").offsetHeight - vh : heroEl.offsetHeight * 0.55) * 0.97);
     stackCards.forEach((c, i) => {
       const n = stackCards[i + 1]; if (!n || reduce) return;

@@ -1,0 +1,38 @@
+/* Statement fold + What-we-do intro, built to the Figma frames in
+   "Studiofy – Home page (all folds)": 02 Statement and 03 What we do · intro (1440 x 900 design, scaled with the viewport). */
+:root { --cyan: #33f0ff; }
+
+/* ---------- 02 Statement ---------- */
+.statement.neu .neu-word { display: none; }
+.neu-exp { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1440 / 172; }
+.neu-exp-svg { display: block; width: 100%; height: 100%; }
+.neu-bar { position: absolute; left: var(--l); top: var(--t); width: 8.9331%; height: 18.479%; background: var(--cyan); overflow: hidden; }
+.neu-bar-track { position: absolute; left: 0; top: 0; height: 100%; display: flex; will-change: transform; }
+.neu-bar-track img { height: 100%; width: auto; display: block; flex-shrink: 0; margin-right: 2px; }
+.neu-des { position: absolute; left: 46.736%; bottom: 0; width: 53.264%; aspect-ratio: 767 / 131; }
+.neu-des-svg { display: block; width: 100%; height: 100%; }
+
+.statement.neu .stmt { left: 11.944vw; top: 44.56%; transform: none; right: auto; width: 62.57vw; max-width: none;
+  font-family: var(--font); font-weight: 400; font-size: 3vw; line-height: 1.06; letter-spacing: -0.025em; }
+.statement.neu .stmt .pill { font-family: var(--font); font-style: normal; font-weight: 400; font-size: 1.1em; letter-spacing: -0.01em; line-height: 0.96; color: rgba(255, 255, 255, 0.16); }
+.statement.neu .stmt .pill.lit { color: var(--cyan); }
+.statement.neu .stmt .sw.lit .fstop { color: var(--cyan); }
+@media (max-width: 860px) {
+  .statement.neu .stmt { left: var(--gutter); right: var(--gutter); width: auto; top: 34%; font-size: clamp(1.5rem, 6.4vw, 2.2rem); }
+}
+
+/* ---------- 03 What we do · intro ---------- */
+#what { padding-inline: 3vw; }
+#what .two { grid-template-columns: 56vw 1fr; column-gap: 1.95vw; align-items: end; }
+#what .h-xl { font-family: var(--font); font-weight: 400; font-size: 8.6vw; line-height: 0.808; letter-spacing: 0; }
+#what .two .lede { font-size: 1.5vw; line-height: 1.352; letter-spacing: -0.005em; color: rgba(255, 255, 255, 0.66); max-width: 36.1vw; }
+#what .two .link-arrow { font-size: 1.333vw; line-height: 1.5; font-weight: 400; color: #fff; }
+@media (max-width: 860px) {
+  #what .two { grid-template-columns: 1fr; }
+  #what .h-xl { font-size: 13vw; }
+  #what .two .lede { font-size: 1.05rem; max-width: none; }
+  #what .two .link-arrow { font-size: 1rem; }
+}
+
+/* ---------- 03b capability cards: weights as in Figma (all regular, values medium) ---------- */
+#what .stack-cards h3, #what .stack-cards .sc-title, #what .stack-cards [class*="title"] { font-weight: 400; }
