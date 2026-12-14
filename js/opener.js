@@ -1,6 +1,6 @@
-/* Studiofy opener, after boc.studio (home page only).
-   1. Lime screen. The wordmark types itself in, letter by letter.
-   2. It shrinks to the size of the strip logo, and the strip's lines fill in either side of it.
+/* Opener, after boc.studio (home page only).
+   1. Lime screen. The word "experience" types itself in, letter by letter.
+   2. It shrinks into the Experience Summit tag in the middle of the strip, and the strip's lines fill in either side of it.
    3. The screen closes down to the strip, over the showreel, and the strip starts to run.
    4. Scroll: the strip slides to the top and becomes the bar. Back at the top it slides back to the middle.
       Once the main header shows, the bar steps away.
@@ -11,16 +11,11 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SF = window.SF || {}, summit = SF.summit || { city: "Hyderabad", when: "End of January" };
   const LOGO = "assets/logo-word-black.png?v=3";
-  const CUTS = [0, 163, 289, 473, 678, 749, 944, 1068, 1249];         // letter edges in the 1249px-wide wordmark
 
   const el = document.createElement("div");
   el.id = "opener"; el.setAttribute("aria-hidden", "true");
   const word = document.createElement("div"); word.className = "op-word";
-  for (let i = 0; i < CUTS.length - 1; i++) {
-    const im = new Image(); im.src = LOGO; im.alt = "";
-    im.style.clipPath = `inset(0 ${(100 - (CUTS[i + 1] / 1249) * 100).toFixed(3)}% 0 ${((CUTS[i] / 1249) * 100).toFixed(3)}%)`;
-    word.append(im);
-  }
+  word.innerHTML = [..."experience"].map(ch => `<span>${ch}</span>`).join("");
   const track = document.createElement("div"); track.className = "op-track";
   const links = [["work.html", "Work"], ["how-we-work.html", "How we work"], ["news.html", "News & events"], ["about.html", "About"]];
   const bar = document.createElement("div"); bar.className = "op-bar";
@@ -29,7 +24,8 @@
   body.prepend(el);
   body.classList.add("has-opener");
 
-  const unitHTML = () => `<div class="op-unit"><div class="op-col op-in op-logo"><b>One team.</b><span>One creative practice.</span></div><div class="op-col op-in"><b>Experience Summit</b><span>${summit.city} · ${summit.when}</span></div></div>`;
+  /* the summit is the thing the strip is about: it rides in a black tag, and the tag is what sits dead centre */
+  const unitHTML = () => `<div class="op-unit"><div class="op-col op-in"><b>One team.</b><span>One creative practice.</span></div><div class="op-col op-in op-logo op-sum"><b>Experience Summit</b><span>${summit.city} · ${summit.when}</span></div></div>`;
 
   /* lay the line out: enough units to cover the screen twice, so it can loop */
   let introOn = false, groupW = 0, x = 0, speed = 0, running = false, last = 0;
@@ -96,16 +92,15 @@
     const letters = [...word.children];
     const at = (ms, fn) => setTimeout(fn, ms);
     /* 1. type in */
-    letters.forEach((im, i) => at(300 + i * 75, () => { im.style.transition = "opacity 220ms linear"; im.style.opacity = "1"; }));
-    /* 2. shrink to the strip logo */
+    letters.forEach((im, i) => at(300 + i * 75, () => im.classList.add("on")));
+    /* 2. shrink into the summit tag */
     at(1500, () => {
-      /* the wordmark shrinks away and fades; the strip carries text only */
       word.classList.add("shrink");
       word.style.transition = "transform 650ms cubic-bezier(0.76,0,0.24,1), opacity 450ms linear 200ms";
       word.style.transform = "translate(-50%,-50%) scale(0.12)";
       word.style.opacity = "0";
     });
-    /* 3. the line fills in, outward from the logo */
+    /* 3. the line fills in, outward from the summit tag */
     at(2150, () => {
       track.style.visibility = "visible";
       center.classList.add("on"); center.style.animationDuration = "1ms";

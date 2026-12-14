@@ -13,10 +13,11 @@
 <link rel="stylesheet" href="css/wave4.css?v=1810502200">
 <link rel="stylesheet" href="css/wave5.css?v=1810502200">
 <link rel="stylesheet" href="css/film.css?v=1810502200">
-<link rel="stylesheet" href="css/opener.css?v=1">
+<link rel="stylesheet" href="css/opener.css?v=2">
 <link rel="stylesheet" href="css/neu.css?v=2">
 <link rel="stylesheet" href="css/fold-figma.css?v=2">
 <link rel="stylesheet" href="css/figma-v2.css?v=1">
+<link rel="stylesheet" href="css/teamwall.css?v=2">
 <script>try{if(!sessionStorage.getItem("sf_seen")&&!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("op-pre")}catch(e){}</script>
 <script>try{if(sessionStorage.getItem("sf_pt"))document.documentElement.classList.add("pt-in")}catch(e){}</script>
 <script src="js/scene.js?v=1810502200"></script>
@@ -61,27 +62,11 @@
       <p class="stmt" id="stmt">Every brief arrives messy. We <em class="pill">listen</em> until we hear the one problem, <em class="pill">frame</em> it, <em class="pill">make</em> it, and <em class="pill">prove</em> it moved a number. What leaves is simple, useful and beautiful.</p></div>
   </section>
 
-  <!-- F3 · What we do: the capability cards -->
-  <section class="section wrap" id="what">
-    <div class="two" style="align-items:end;margin-bottom:clamp(36px,5vw,80px)">
-      <h2 class="h-xl split">From the first interview to the last <span class="cy">pixel.</span></h2>
-      <div class="stack"><p class="lede" data-reveal>Eight capabilities, one team. Each one has a project behind it.</p><div data-reveal style="--d:1"><a class="link-arrow" href="how-we-work.html">How we work</a></div></div>
-    </div>
-    <div class="stack-cards" data-render="capStack"></div>
-  </section>
 
-  <!-- F4 · Pillars: six columns rise into place (js/pillars.js, css/neu.css). DUMMY CONTENT until the real six pillars come in -->
-  <section class="pl-sec" id="pillars" aria-label="Our pillars">
-    <div class="pl-sticky">
-      <div class="pl-top"><span class="pl-count">01 &rarr; 06</span><h2 class="pl-kicker">Our pillars</h2><a class="pl-pill" href="how-we-work.html">How we work</a></div>
-      <div class="pl-cols" data-render="pillars"></div>
-    </div>
-  </section>
 
-  <!-- F5 · Numbers: a pinned scroll story, 240 dots regroup to tell each statistic -->
-  <section class="stat-section"><div data-render="statStory"></div></section>
 
-  <!-- F6 · The work -->
+
+  <!-- F3 · The work -->
   <section class="section" style="padding-inline:0">
     <div class="wrap" style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(30px,4vw,60px)">
       <div class="stack" style="--gap:1.2rem"><h2 class="display split" style="font-size:clamp(3rem,9vw,9.6rem)">Proof, not portfolio.</h2><p class="lede" data-reveal>A few projects we'd show anyone. Each with the problem, the work, and the number that moved.</p></div>
@@ -93,10 +78,32 @@
     <div class="carousel" id="homeCases" data-render="caseCarousel"></div>
   </section>
 
+  <!-- F4 · Numbers: a pinned scroll story, 240 dots regroup to tell each statistic -->
+  <section class="stat-section"><div data-render="statStory"></div></section>
+
+  <!-- F5 · What we do (services): the capability cards -->
+  <section class="section wrap" id="what">
+    <div class="two" style="align-items:end;margin-bottom:clamp(36px,5vw,80px)">
+      <h2 class="h-xl split">From the first interview to the last <span class="cy">pixel.</span></h2>
+      <div class="stack"><p class="lede" data-reveal>Eight capabilities, one team. Each one has a project behind it.</p><div data-reveal style="--d:1"><a class="link-arrow" href="how-we-work.html">How we work</a></div></div>
+    </div>
+    <div class="stack-cards" data-render="capStack"></div>
+  </section>
+
+  <!-- F6 · Pillars: six columns rise into place (js/pillars.js, css/neu.css). DUMMY CONTENT until the real six pillars come in -->
+  <section class="pl-sec" id="pillars" aria-label="Our pillars">
+    <div class="pl-sticky">
+      <div class="pl-top"><span class="pl-count">01 &rarr; 06</span><h2 class="pl-kicker">Our pillars</h2><a class="pl-pill" href="how-we-work.html">How we work</a></div>
+      <div class="pl-cols" data-render="pillars"></div>
+    </div>
+  </section>
+
+  <!-- F7 · The team: 256 bubbles, one per person. They drift, gather into "250", then let go again. Hover (or tap) one to flip it from the
+       illustration to the real photo. js/teamwall.js, css/teamwall.css. Stand-in illustrations and photos until the real ones arrive (SF.team in data.js). -->
+  <section class="tw-sec" id="team" aria-label="The team"><div class="tw-sticky" id="teamWall"></div></section>
+
   <!-- the "studio by studio, one photo each" reel (js/wave6.js, css/wave6.css) is taken out; to bring it back, restore this div and the two includes -->
 
-  <!-- Leadership: one card per studio lead (same as About) -->
-  <section class="section hl-sec" id="leadership" aria-label="Leadership"><div class="wrap"><h2 class="ldr-title split">Leadership.</h2><div data-render="homeLeadership"></div></div></section>
 
   <!-- F8 · News & events -->
   <section class="section wrap">
@@ -110,9 +117,10 @@
 
 
 <script src="js/data.js?v=1810502200"></script>
-<script src="js/opener.js?v=2"></script>
+<script src="js/opener.js?v=3"></script>
 <script src="js/pillars.js?v=1"></script>
 <script src="js/fold-figma.js?v=2"></script>
+<script src="js/teamwall.js?v=1"></script>
 <script src="js/app.js?v=1810502200"></script>
 <script src="js/wave1.js?v=1810502200"></script>
 <script src="js/wave2.js?v=1810502200"></script>
