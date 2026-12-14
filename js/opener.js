@@ -29,7 +29,7 @@
   body.prepend(el);
   body.classList.add("has-opener");
 
-  const unitHTML = () => `<div class="op-unit"><img class="op-in op-logo" src="${LOGO}" alt=""><div class="op-col op-in"><b>One team.</b><span>One creative practice.</span></div><div class="op-col op-in"><b>Experience Summit</b><span>${summit.city} · ${summit.when}</span></div></div>`;
+  const unitHTML = () => `<div class="op-unit"><div class="op-col op-in op-logo"><b>One team.</b><span>One creative practice.</span></div><div class="op-col op-in"><b>Experience Summit</b><span>${summit.city} · ${summit.when}</span></div></div>`;
 
   /* lay the line out: enough units to cover the screen twice, so it can loop */
   let introOn = false, groupW = 0, x = 0, speed = 0, running = false, last = 0;
@@ -41,7 +41,7 @@
     groupW = uw * k;
     return k;
   }
-  function centerOn(unitIndex) {                                      // put this unit's logo dead centre
+  function centerOn(unitIndex) {                                      // put this unit's first line dead centre (the strip carries no wordmark)
     const logo = track.children[unitIndex].querySelector(".op-logo");
     const lx = logo.offsetLeft + track.children[unitIndex].offsetLeft + logo.offsetWidth / 2;
     x = innerWidth / 2 - lx;
@@ -99,9 +99,11 @@
     letters.forEach((im, i) => at(300 + i * 75, () => { im.style.transition = "opacity 220ms linear"; im.style.opacity = "1"; }));
     /* 2. shrink to the strip logo */
     at(1500, () => {
-      const s = center.getBoundingClientRect().width / word.getBoundingClientRect().width;
+      /* the wordmark shrinks away and fades; the strip carries text only */
       word.classList.add("shrink");
-      word.style.transform = `translate(-50%,-50%) scale(${s})`;
+      word.style.transition = "transform 650ms cubic-bezier(0.76,0,0.24,1), opacity 450ms linear 200ms";
+      word.style.transform = "translate(-50%,-50%) scale(0.12)";
+      word.style.opacity = "0";
     });
     /* 3. the line fills in, outward from the logo */
     at(2150, () => {
