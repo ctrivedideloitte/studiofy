@@ -1,10 +1,10 @@
-/* The team (home). One bubble per designer, 256 of them, and a field of faint stars behind.
-   Pinned while you scroll through it:
+/* The team (home). One bubble per designer, 256 of them, over a scatter of faint stars.
+   Two states, one fold step apart (js/folds.js moves between them in one gesture):
      1. the sign: the bubbles stand in the shape of "250", seen from far away;
-     2. zoom: the camera pushes into the number until its bubbles fill the screen, then they loosen into a spiral;
-     3. the galaxy: every designer turning slowly on one disc, the near ones bigger than the far ones.
-   Hover a bubble (tap on touch, or tab to it) in the sign or in the galaxy and it flips from the illustration to the real photo.
-   While someone is open the galaxy holds still. Scrolling back up runs the zoom backwards.
+     2. the wall: the camera pushes into the number and the bubbles rearrange into a loose, scattered wall that runs on forever
+        in all four directions. Drag it any way (or move the pointer towards an edge) and it slides; left alone it drifts slowly.
+   Hover a bubble (tap on touch, or tab to it) in the sign or on the wall and it flips from the illustration to the real photo.
+   While someone is open the wall holds still. Going back up runs the zoom backwards.
    People come from SF.team when it exists: [{ name, role, illo, photo }]. Until then: stand-in illustrations (assets/team/illo-NN.svg),
    stand-in photos (assets/people/leader-N.jpg) and [bracketed] names. */
 (function () {
@@ -42,49 +42,41 @@
     <canvas class="tw-stars" aria-hidden="true"></canvas>
     <div class="tw-head"><h2 class="tw-title">250+ designers<span class="tw-dot">.</span></h2></div>
     <div class="tw-field" role="list" aria-label="Everyone on the team"></div>
-    <p class="tw-hint" aria-hidden="true">${coarse ? "Tap" : "Hover"} anyone to meet them.</p>`;
+    <p class="tw-hint" aria-hidden="true"><span class="h-sign">${coarse ? "Tap" : "Hover"} anyone to meet them.</span><span class="h-wall">Drag the wall any way. ${coarse ? "Tap" : "Hover"} anyone to meet them.</span></p>`;
   const field = host.querySelector(".tw-field"), cv = host.querySelector(".tw-stars"), ctx = cv.getContext("2d");
 
-  /* the galaxy: two arms of a loose spiral on a tilted disc. g = [radius 0..1, angle, height] */
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-  const spiral = core => {
-    const r = core ? Math.pow(Math.random(), 1.6) * 0.28 : 0.12 + Math.pow(Math.random(), 0.8) * 0.88;
-    const arm = Math.random() < 0.5 ? 0 : Math.PI;
-    return [r * (1 + gauss() * 0.08), arm + r * 4.2 + gauss() * (0.6 + 0.35 * (1 - r)), gauss() * 0.05];
-  };
-
-  /* shuffle which cell each person stands in, so the number is a mix */
+  /* the wall: a 16 x 16 grid, every seat nudged off its spot and given its own size, so it reads as a scatter, not a grid */
+  const WC = 16, WR = Math.ceil(N / WC);
   const order = people.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-
   const B = people.map((p, i) => {
     const el = document.createElement("div");
     el.className = "tw-b"; el.setAttribute("role", "listitem"); el.tabIndex = 0;
     el.setAttribute("aria-label", `${p.name}, ${p.role}`);
     el.innerHTML = `<div class="tw-in"><img class="tw-f" src="${p.illo}" alt="" width="200" height="200" decoding="async"><img class="tw-k" alt="" width="200" height="200" decoding="async"></div><span class="tw-name"><b>${p.name}</b>${p.role}</span>`;
     field.append(el);
-    return { el, p, cell: cells[order[i]], g: spiral(i % 5 === 0), x: 0, y: 0, s: 1, z: -1, ld: false };
+    const seat = order[i];
+    return { el, p, cell: cells[i], w: [(seat % WC) + 0.5 + (Math.random() - 0.5) * 0.62, Math.floor(seat / WC) + 0.5 + (Math.random() - 0.5) * 0.62], ws: 0.58 + Math.random() * 0.42, x: 0, y: 0, s: 1, ld: false };
   });
-  const STARS = Array.from({ length: reduce ? 0 : 520 }, () => { const g = spiral(Math.random() < 0.3); return { g: [g[0] * 1.35, g[1], g[2]], a: rnd(0.15, 0.55), r: rnd(0.5, 1.4) }; });
+  const STARS = Array.from({ length: reduce ? 0 : 420 }, () => ({ x: Math.random(), y: Math.random(), a: 0.12 + Math.random() * 0.4, r: 0.5 + Math.random() * 1.1, k: 0.25 + Math.random() * 0.35 }));
 
   /* sizes, recomputed on resize */
-  let W = 0, H = 0, pitch = 0, gx = 0, gy = 0, big = 0, R = 0, dpr = 1, oy = 0;
+  let W = 0, H = 0, pitch = 0, gx = 0, gy = 0, big = 0, cell = 0, WW = 0, WH = 0, dpr = 1, oy = 0;
   function measure() {
     const r = field.getBoundingClientRect(), sr = host.getBoundingClientRect();
     W = r.width; H = r.height; oy = r.top - sr.top;
     pitch = Math.min((W * 0.9) / GRID_W, (H * 0.6) / ROWS);
     gx = (W - pitch * GRID_W) / 2 + pitch / 2;
     gy = (H - pitch * ROWS) / 2 + pitch / 2 + H * 0.07;                     // a little below centre, clear of the title
-    big = Math.max(40, Math.min(84, Math.sqrt((W * H * 0.3) / N) * 1.15));
-    R = Math.max(W, H * 1.4) * 0.47;                                          // galaxy radius: the disc just touches the edges
+    big = Math.max(64, Math.min(104, W / 14));                               // the biggest bubble on the wall
+    cell = big * 1.5; WW = WC * cell; WH = WR * cell;                        // the wall is wider and taller than the screen, then it repeats
     B.forEach(b => { b.el.style.width = b.el.style.height = big + "px"; b.el.style.marginLeft = b.el.style.marginTop = -big / 2 + "px"; });
     dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = sr.width * dpr; cv.height = sr.height * dpr;
     cv.style.width = sr.width + "px"; cv.style.height = sr.height + "px";
   }
 
-  /* scroll: 0 at the top of the pinned stretch, 1 at the bottom. m: 0 = the sign, 1 = the galaxy */
+  /* where we are: m 0 = the sign, 1 = the wall */
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   let m = 0, visible = false;
@@ -92,52 +84,86 @@
     const r = sec.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
     const prog = clamp(-r.top / span);
     visible = r.bottom > 0 && r.top < innerHeight;
-    m = ss(0.16, 0.72, prog);
+    m = ss(0.04, 0.96, prog);
     const moving = m >= 0.02 && m <= 0.98;
     host.classList.toggle("is-sign", m < 0.02);
-    host.classList.toggle("is-galaxy", m > 0.98);
+    host.classList.toggle("is-wall", m > 0.98);
     host.classList.toggle("is-moving", moving);
     if (moving) closeAll();
   }
 
-  let rot = 0, last = 0, raf = 0, held = null;
-  const TILT = 0.58;
-  function project(g, scale) {                                                // a point on the disc, turned and tilted, to screen
-    const a = g[1] + rot, rr = g[0] * R * scale;
-    return [W / 2 + Math.cos(a) * rr, H / 2 + Math.sin(a) * rr * TILT + g[2] * R * scale, (Math.sin(a) * g[0] + 1) / 2];   // depth: 0 far (top), 1 near (bottom)
-  }
+  /* the pan: drag with a little throw at the end, a slow drift when left alone, and a push towards whichever edge the pointer is near */
+  let px = 0, py = 0, vx = 0, vy = 0, drag = null, dragged = false, ptr = null, held = null;
+  const DRIFT = [-9, -5];                                                    // px a second, up and to the left
+  const wrap = (v, size) => ((v % size) + size) % size;
+  field.addEventListener("pointerdown", e => {
+    if (!host.classList.contains("is-wall") || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, px, py, t: performance.now(), hx: [] }; dragged = false;
+  });
+  addEventListener("pointermove", e => {
+    ptr = { x: e.clientX, y: e.clientY };
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) > 6) { dragged = true; host.classList.add("is-drag"); closeAll(); try { field.setPointerCapture(e.pointerId); } catch (_) {} }
+    if (!dragged) return;
+    px = drag.px + dx; py = drag.py + dy;
+    drag.hx.push([performance.now(), px, py]); if (drag.hx.length > 6) drag.hx.shift();
+    kick();
+  });
+  addEventListener("pointerup", () => {
+    if (!drag) return;
+    if (dragged && drag.hx.length > 1) {                                     // the throw carries on at the speed the finger left with
+      const a = drag.hx[0], z = drag.hx[drag.hx.length - 1], dt = Math.max(16, z[0] - a[0]) / 1000;
+      vx = (z[1] - a[1]) / dt; vy = (z[2] - a[2]) / dt;
+    }
+    drag = null; host.classList.remove("is-drag");
+    setTimeout(() => (dragged = false), 0);
+  });
+  document.addEventListener("mouseleave", () => (ptr = null));
+
+  let last = 0, raf = 0;
   function frame(t) {
     raf = 0;
     const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
-    if (!reduce && !held) rot += dt * 0.045;                                  // about one turn every two and a half minutes
+    if (m > 0.98 && !drag && !held && !reduce) {
+      vx *= Math.exp(-dt * 2.4); vy *= Math.exp(-dt * 2.4);                 // the throw dies away
+      let ex = 0, ey = 0;
+      if (ptr && !coarse) {                                                  // near an edge: slide that way, faster the closer you are
+        const r = field.getBoundingClientRect(), band = Math.min(W, H) * 0.16;
+        const lx = ptr.x - r.left, ly = ptr.y - r.top;
+        if (lx >= 0 && lx <= W && ly >= 0 && ly <= H) {
+          if (lx < band) ex = (1 - lx / band) * 260; else if (lx > W - band) ex = -(1 - (W - lx) / band) * 260;
+          if (ly < band) ey = (1 - ly / band) * 260; else if (ly > H - band) ey = -(1 - (H - ly) / band) * 260;
+        }
+      }
+      px += (DRIFT[0] + vx + ex) * dt; py += (DRIFT[1] + vy + ey) * dt;
+    }
 
-    /* the zoom: the number grows past the screen (zoom), then loosens into the disc (morph) */
-    const zoom = 1 + 2.6 * ss(0, 0.55, m), morph = ss(0.3, 1, m);
-    const camIn = 1.8 - 0.8 * morph;                                          // the galaxy arrives from close up and settles back
+    const zoom = 1 + 2.4 * ss(0, 0.6, m), morph = ss(0.25, 1, m);
     const tiny = (pitch * 0.86) / big;
     for (const b of B) {
       if (b === held) continue;
       const nx = W / 2 + (gx + b.cell[0] * pitch - W / 2) * zoom, ny = H / 2 + (gy + b.cell[1] * pitch - H / 2) * zoom;
-      const [px, py, depth] = project(b.g, camIn);
-      const lag = clamp(morph * 1.25 - (1 - b.g[0]) * 0.25);                  // the outer ones leave first, like a burst
-      b.x = nx + (px - nx) * lag; b.y = ny + (py - ny) * lag;
-      const sGal = (0.55 + 0.6 * depth) * camIn * 0.95;
-      b.s = tiny * zoom + (sGal - tiny * zoom) * lag;
+      // the wall seat, repeated forever: take the copy nearest the middle of the screen
+      const wx = wrap(b.w[0] * cell + px - W / 2 + WW / 2, WW) - WW / 2 + W / 2;
+      const wy = wrap(b.w[1] * cell + py - H / 2 + WH / 2, WH) - WH / 2 + H / 2;
+      const k = clamp(morph * 1.3 - Math.hypot(wx - W / 2, wy - H / 2) / Math.hypot(W, H) * 0.3);   // the middle lands first
+      b.x = nx + (wx - nx) * k; b.y = ny + (wy - ny) * k;
+      b.s = tiny * zoom + (b.ws - tiny * zoom) * k;
       b.el.style.transform = `translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0) scale(${b.s.toFixed(3)})`;
-      const zi = Math.round(depth * 100 * lag);
-      if (zi !== b.z) { b.z = zi; b.el.style.zIndex = zi; }
     }
 
-    /* the stars: faint, behind everyone, turning with the disc and rushing outward during the zoom */
+    /* the stars: a faint scatter, behind everyone, sliding slower than the wall so there is a sense of depth */
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     if (STARS.length) {
-      const sa = 0.25 + 0.75 * ss(0.05, 0.6, m), sz = 0.7 + 1.1 * ss(0, 0.6, m) - 0.35 * morph;
+      const al = 0.35 + 0.65 * ss(0.1, 0.8, m), push = 1 + 0.8 * ss(0, 0.6, m) * (1 - morph * 0.6);
       ctx.fillStyle = "#fff";
       for (const s of STARS) {
-        const [x, y, d] = project(s.g, sz);
-        ctx.globalAlpha = s.a * sa * (0.5 + d * 0.5);
-        ctx.beginPath(); ctx.arc(x, y + oy, s.r * (0.7 + d * 0.6), 0, 6.283); ctx.fill();
+        let x = wrap(s.x * W + px * s.k, W), y = wrap(s.y * H + py * s.k, H);
+        x = W / 2 + (x - W / 2) * push; y = H / 2 + (y - H / 2) * push;
+        ctx.globalAlpha = s.a * al;
+        ctx.beginPath(); ctx.arc(x, y + oy, s.r, 0, 6.283); ctx.fill();
       }
       ctx.globalAlpha = 1;
     }
@@ -147,12 +173,12 @@
 
   /* meet someone: the bubble stops, comes to the front, grows and flips to the photo */
   function open(b) {
-    if (host.classList.contains("is-moving")) return;
+    if (host.classList.contains("is-moving") || drag) return;
     if (!b.ld) { b.el.querySelector(".tw-k").src = b.p.photo; b.ld = true; }
     if (held && held !== b) close(held);
     held = b;
     const s = Math.max(0.2, b.s);
-    b.el.style.setProperty("--bs", Math.max(1.6, 1.9 / s).toFixed(3));         // grows to a readable size, whatever size it started at
+    b.el.style.setProperty("--bs", Math.max(1.5, 1.7 / s).toFixed(3));        // grows to a readable size, whatever size it started at
     b.el.style.setProperty("--is", (1 / s).toFixed(3));
     b.el.classList.add("on");
     kick();
@@ -164,7 +190,7 @@
       b.el.addEventListener("pointerenter", () => open(b));
       b.el.addEventListener("pointerleave", () => close(b));
     }
-    b.el.addEventListener("click", () => (b.el.classList.contains("on") ? close(b) : open(b)));
+    b.el.addEventListener("click", e => { if (dragged) { e.preventDefault(); return; } (b.el.classList.contains("on") ? close(b) : open(b)); });
     b.el.addEventListener("focus", () => open(b));
     b.el.addEventListener("blur", () => close(b));
   });
