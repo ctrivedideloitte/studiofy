@@ -3,9 +3,19 @@
 .tw-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .tw-head { position: absolute; left: 5.139vw; top: clamp(70px, 9vh, 110px); z-index: 20; pointer-events: none; }
 .tw-kicker { margin: 0 0 0.6em; font: 600 13px/1.2 var(--font); letter-spacing: 0.04em; color: var(--lime, #c6f31e); }
-.tw-title { margin: 0; font: 700 clamp(2.4rem, 4.6vw, 5.6rem)/1 var(--font); letter-spacing: -0.03em; display: flex; flex-wrap: wrap; gap: 0 0.28em; }
-.tw-t2 { color: var(--lime, #c6f31e); opacity: 0; transform: translateY(0.3em); transition: opacity 500ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
-.tw-sticky.is-free .tw-t2 { opacity: 1; transform: none; }
+.tw-title { margin: 0; font: 700 clamp(2rem, 3.6vw, 4.4rem)/1.04 var(--font); letter-spacing: -0.03em; display: flex; flex-wrap: wrap; gap: 0 0.28em; }
+/* the three lines build up as the story moves on: the current one bright, the ones before it dimmed, the ones to come hidden */
+.tw-t { opacity: 0; transform: translateY(0.3em); transition: opacity 450ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1), color 450ms ease; }
+.tw-sticky[data-stage="1"] .tw-t1, .tw-sticky[data-stage="2"] .tw-t2, .tw-sticky[data-stage="3"] .tw-t3 { opacity: 1; transform: none; }
+.tw-sticky[data-stage="2"] .tw-t1, .tw-sticky[data-stage="3"] .tw-t1, .tw-sticky[data-stage="3"] .tw-t2 { opacity: 0.32; transform: none; }
+.tw-t3 { color: var(--lime, #c6f31e); }
+/* studio names under their clusters */
+.tw-labels { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; }
+.tw-lab { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; font: 700 clamp(12px, 1.11vw, 16px)/1.2 var(--font); color: #fff; opacity: 0; transition: opacity 350ms ease; }
+.tw-lab b { display: block; font-weight: 700; }
+.tw-lab { font-weight: 400; color: rgba(255, 255, 255, 0.6); }
+.tw-lab b { color: #fff; }
+.tw-sticky[data-stage="2"] .tw-lab { opacity: 1; }
 .tw-hint { position: absolute; right: 5.139vw; bottom: clamp(24px, 5vh, 48px); margin: 0; z-index: 20; font: 500 15px/1.3 var(--font); color: rgba(255, 255, 255, 0.72); opacity: 0; transition: opacity 400ms ease; pointer-events: none; }
 .tw-sticky.is-free .tw-hint { opacity: 1; }
 
@@ -22,5 +32,5 @@
 .tw-b.on .tw-name { opacity: 1; transform: translate(-50%, 0) scale(var(--is, 1)); transition-delay: 180ms; }
 .tw-sticky:not(.is-free) .tw-b { cursor: default; }
 
-@media (max-width: 860px) { .tw-sec { height: 300svh; } .tw-field { top: 170px; } .tw-head { left: 20px; top: 76px; } .tw-hint { left: 20px; right: auto; } .tw-b.on .tw-in { transform: scale(2.2) rotateY(180deg); } }
-@media (prefers-reduced-motion: reduce) { .tw-in, .tw-t2, .tw-name { transition: none; } }
+@media (max-width: 860px) { .tw-lab { font-size: 10px; } .tw-sec { height: 300svh; } .tw-field { top: 170px; } .tw-head { left: 20px; top: 76px; } .tw-hint { left: 20px; right: auto; } .tw-b.on .tw-in { transform: scale(2.2) rotateY(180deg); } }
+@media (prefers-reduced-motion: reduce) { .tw-in, .tw-t, .tw-lab, .tw-name { transition: none; } }

@@ -1,0 +1,32 @@
+/* Third Figma pass (14 Dec, file "Studiofy – Home page (all folds)", frames 14:27 opener, 14:43 statement, 14:58 what-we-do intro, 14:88 pillars).
+   1440 x 900 design; sizes in vw = px / 14.4. */
+
+/* 02 statement: the EXPERIENCE artwork is gone; one paragraph, left of centre, the four verbs in filled capsules (prove in cyan) */
+.statement .neu-exp, .statement .neu-des { display: none; }
+.statement.neu .stmt { left: 9.306vw; top: 40.6%; width: 66.3vw; font-size: 2.917vw; line-height: 1.19; letter-spacing: -0.02em; font-weight: 700; }
+.statement.neu .stmt .pill { display: inline-block; font-weight: 700; font-style: oblique; font-size: 0.905em; line-height: 1.1; letter-spacing: -0.01em; padding: 0 0.62em; border-radius: 30px; color: rgba(255, 255, 255, 0.16); background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); transition: background 380ms ease, color 380ms ease, box-shadow 380ms ease; }
+.statement.neu .stmt .pill.lit { background: var(--lime); color: var(--ink); box-shadow: none; }
+.statement.neu .stmt .pill:last-of-type.lit { background: var(--cyan); color: #000; }
+@media (max-width: 860px) { .statement.neu .stmt { left: var(--gutter); right: var(--gutter); width: auto; top: 34%; font-size: clamp(1.4rem, 6vw, 2.1rem); } }
+
+/* 03 what we do, intro: heading low on the screen, 60px; lede and link 21.6 / 19.2px, white */
+#what { padding-top: 46svh; }
+#what .h-xl { font-size: 4.167vw; line-height: 1; letter-spacing: -0.02em; }
+#what .lede { font-size: 1.5vw; line-height: 1.37; color: #fff; }
+#what .link-arrow { font-size: 1.333vw; }
+@media (max-width: 860px) { #what { padding-top: 20svh; } #what .h-xl { font-size: clamp(2.2rem, 9vw, 3rem); } #what .lede { font-size: 1.1rem; } #what .link-arrow { font-size: 1rem; } }
+
+/* 04 pillars: "Our pillars." top left, six equal columns with rounded tops, bleeding off the bottom; no numbers, no dashed line, no pill */
+.pl-sticky { padding: 65px 2.986vw 0; }
+.pl-top { display: block; margin-bottom: 4.17vw; }
+.pl-top .pl-count, .pl-top .pl-pill { display: none; }
+.pl-top .pl-kicker { font-size: 4.167vw; line-height: 1; letter-spacing: -0.03em; color: #fff; max-width: none; }
+.pl-top .pl-kicker .fs { color: var(--cyan); }
+.pl-cols { gap: 5px; }
+.pl-col { border-radius: 1.389vw 1.389vw 0 0; }
+.pl-col .pl-n, .pl-col .pl-line { display: none; }
+.pl-col .pl-foot { padding: 16px 14px 20px; background: transparent; }
+.pl-col h3 { font-size: 1.55vw; line-height: 1.03; margin-bottom: 14px; }
+.pl-col p { font-size: 13px; line-height: 1.3; }
+.pl-cta { border-bottom: 0; font-weight: 400; }
+@media (max-width: 860px) { .pl-top .pl-kicker { font-size: clamp(2.2rem, 9vw, 3rem); } .pl-sticky { padding: 72px 20px 40px; } .pl-col { border-radius: 16px; } .pl-col h3 { font-size: 1.3rem; } }

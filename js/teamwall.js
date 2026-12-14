@@ -1,8 +1,7 @@
-/* The team wall (home). One bubble per person, 256 of them.
-   Scroll story, while the section is pinned:
-     1. the bubbles drift about the screen, each on its own heading;
-     2. they gather into the number "250", seen from far away;
-     3. they let go again, grow, and drift. Hover one (tap on touch) and it stops, grows and flips from the illustration to the real photo.
+/* The team wall (home). One bubble per person, 256 of them. It tells the Summit's line, "every studio, one floor", in three steps while pinned:
+     1. 250+ designers: the bubbles gather into the number "250", seen from far away;
+     2. Seven studios: they split into one cluster per studio, sized by that studio's headcount (SF.studios[].count), with its name and number;
+     3. One floor: the clusters let go and everyone mixes on one floor, drifting. Hover one (tap on touch) and it stops, grows and flips from the illustration to the real photo.
    Every bubble keeps drifting underneath the whole time, so scrolling back up or down just changes how much of the number shows: nothing jumps.
    People come from SF.team when it exists: [{ name, role, studio, illo, photo }]. Until then: stand-in illustrations (assets/team/illo-NN.svg)
    and stand-in photos (assets/people/leader-N.jpg), with [bracketed] names. */
@@ -31,9 +30,15 @@
   const GRID_W = COLS * 3 + GAP * 2;
   const N = cells.length;
 
-  const studios = (window.SF && SF.studios) ? SF.studios.map(s => s.name) : ["Mumbai", "Pune", "Bengaluru", "Hyderabad", "Chennai", "Kolkata", "Gurugram"];
+  const ST = (window.SF && SF.studios) ? SF.studios.map(s => ({ name: s.name, count: s.count || 1 })) : [{ name: "Studio", count: 1 }];
+  /* seats per studio: the 256 bubbles shared out in proportion to each studio's headcount */
+  const total = ST.reduce((a, s) => a + s.count, 0);
+  let left = N;
+  ST.forEach((s, k) => { s.seats = k === ST.length - 1 ? left : Math.round((s.count / total) * N); left -= s.seats; });
+  const studioOf = []; ST.forEach((s, k) => { for (let j = 0; j < s.seats; j++) studioOf.push(k); });
   const people = (window.SF && Array.isArray(SF.team) && SF.team.length) ? SF.team.slice(0, N) : [];
-  for (let i = people.length; i < N; i++) people.push({ name: "[Name]", role: "[Role]", studio: studios[i % studios.length] });
+  for (let i = people.length; i < N; i++) people.push({ name: "[Name]", role: "[Role]", studio: ST[studioOf[i]].name });
+  people.forEach((p, i) => { p.k = Math.max(0, ST.findIndex(s => s.name === p.studio)); });
   people.forEach((p, i) => {
     p.illo = p.illo || `assets/team/illo-${String((i * 7) % 24 + 1).padStart(2, "0")}.svg`;
     p.photo = p.photo || `assets/people/leader-${(i % 8) + 1}.jpg`;
@@ -45,12 +50,14 @@
 
   host.innerHTML = `
     <div class="tw-head">
-      <p class="tw-kicker">The team</p>
-      <h2 class="tw-title"><span class="tw-t1">250+ people.</span><span class="tw-t2">One team.</span></h2>
+      <p class="tw-kicker">Experience Summit · ${(window.SF && SF.summit && SF.summit.city) || "Hyderabad"}</p>
+      <h2 class="tw-title" aria-label="250+ designers. Seven studios. One floor."><span class="tw-t tw-t1">250+ designers.</span><span class="tw-t tw-t2">${["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][ST.length] || ST.length} studios.</span><span class="tw-t tw-t3">One floor.</span></h2>
     </div>
     <div class="tw-field" role="list" aria-label="Everyone on the team"></div>
+    <div class="tw-labels" aria-hidden="true">${ST.map(s => `<span class="tw-lab"><b>${s.name}</b>${s.count}</span>`).join("")}</div>
     <p class="tw-hint" aria-hidden="true">${coarse ? "Tap" : "Hover"} anyone to meet them.</p>`;
-  const field = host.querySelector(".tw-field");
+  const field = host.querySelector(".tw-field"), labs = [...host.querySelectorAll(".tw-lab")];
+  host.querySelector(".tw-labels").style.top = getComputedStyle(field).top;
 
   const B = people.map((p, i) => {
     const el = document.createElement("div");
@@ -59,11 +66,11 @@
     el.innerHTML = `<div class="tw-in"><img class="tw-f" src="${p.illo}" alt="" width="200" height="200" decoding="async"><img class="tw-k" alt="" width="200" height="200" decoding="async"></div><span class="tw-name"><b>${p.name}</b>${p.role} · ${p.studio}</span>`;
     field.append(el);
     const ang = Math.random() * Math.PI * 2, sp = 10 + Math.random() * 16;   // px a second
-    return { el, p, cell: cells[order[i]], x: Math.random(), y: Math.random(), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, s: 0.62 + Math.random() * 0.38, hold: false, ld: false };
+    return { el, p, k: p.k, cell: cells[order[i]], cl: [0, 0], x: Math.random(), y: Math.random(), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, s: 0.62 + Math.random() * 0.38, hold: false, ld: false };
   });
 
   /* sizes, recomputed on resize */
-  let W = 0, H = 0, pitch = 0, gx = 0, gy = 0, big = 0;
+  let W = 0, H = 0, pitch = 0, gx = 0, gy = 0, big = 0, cp = 0;
   function measure() {
     const r = field.getBoundingClientRect();
     W = r.width; H = r.height;
@@ -71,19 +78,34 @@
     gx = (W - pitch * GRID_W) / 2 + pitch / 2;
     gy = (H - pitch * ROWS) / 2 + pitch / 2 + H * 0.04;
     big = Math.max(34, Math.min(76, Math.sqrt((W * H * 0.34) / N) * 1.12));   // biggest drifting bubble: together they cover about a third of the screen
+    /* clusters: one per studio, in a row, each a sunflower of its people; area follows headcount */
+    const rad = st => Math.sqrt(st.seats) * 0.56;                                // radius in pitches
+    const sumD = ST.reduce((a, st) => a + rad(st) * 2 + 1.2, 0);
+    cp = Math.min((W * 0.94) / sumD, (H * 0.62) / (rad(ST.reduce((a, b) => (a.seats > b.seats ? a : b))) * 2));
+    let cx = (W - sumD * cp) / 2;
+    const cy = H * 0.5;
+    ST.forEach(st => { const r = rad(st) * cp; st.cx = cx + 0.6 * cp + r; st.cy = cy; st.r = r; cx += r * 2 + 1.2 * cp; });
+    const seen = ST.map(() => 0);
+    B.forEach(b => {
+      const st = ST[b.k], j = seen[b.k]++, a = j * 2.39996, rr = cp * 0.56 * Math.sqrt(j + 0.5);
+      b.cl = [st.cx + Math.cos(a) * rr, st.cy + Math.sin(a) * rr];
+    });
+    labs.forEach((l, k) => { const st = ST[k]; l.style.transform = `translate(${st.cx.toFixed(1)}px, ${(st.cy + st.r + cp * 1.1).toFixed(1)}px) translateX(-50%)`; });
     B.forEach(b => { b.el.style.width = b.el.style.height = big + "px"; b.el.style.marginLeft = b.el.style.marginTop = -big / 2 + "px"; });
   }
 
   /* scroll: 0 at the top of the pinned stretch, 1 at the bottom */
   const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-  let prog = 0, mix = 1, visible = false;
+  let prog = 0, wN = 0, wC = 0, mix = 1, visible = false;
   function readScroll() {
     const r = sec.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
     prog = Math.min(1, Math.max(0, -r.top / span));
     visible = r.bottom > 0 && r.top < innerHeight;
-    // 1 = free and drifting, 0 = sitting in the number
-    mix = 1 - ss(0.06, 0.3, prog) + ss(0.52, 0.74, prog);
-    host.classList.toggle("is-num", mix < 0.5);
+    /* how much of each layout shows: the number, the studio clusters, the free floor. They always add up to 1 */
+    const toNum = ss(0.02, 0.2, prog), toCl = ss(0.34, 0.5, prog), toFree = ss(0.66, 0.82, prog);
+    wN = toNum * (1 - toCl); wC = toCl * (1 - toFree); mix = 1 - wN - wC;
+    const stage = toFree > 0.5 ? 3 : toCl > 0.5 ? 2 : 1;
+    host.dataset.stage = stage;
     host.classList.toggle("is-free", mix > 0.95);
   }
 
@@ -119,16 +141,16 @@
         if (b.x < mx) { b.x = mx; b.vx = Math.abs(b.vx); } else if (b.x > 1 - mx) { b.x = 1 - mx; b.vx = -Math.abs(b.vx); }
         if (b.y < my) { b.y = my; b.vy = Math.abs(b.vy); } else if (b.y > 1 - my) { b.y = 1 - my; b.vy = -Math.abs(b.vy); }
       }
-      if (mix > 0.4) separate();
+      if (mix > 0.2) separate();
     }
     const tiny = (pitch * 0.86) / big;
     for (let i = 0; i < N; i++) {
       const b = B[i];
       // each bubble leaves or arrives a touch after its neighbour, so the number assembles in a sweep rather than all at once
-      const m = Math.min(1, Math.max(0, mix * 1.35 - (b.cell[0] / GRID_W) * 0.35));
       const nx = gx + b.cell[0] * pitch, ny = gy + b.cell[1] * pitch;
-      const x = nx + (b.x * W - nx) * m, y = ny + (b.y * H - ny) * m;
-      const s = tiny + (b.s - tiny) * m;
+      const wn = wN, wc = wC, wf = 1 - wn - wc;
+      const x = nx * wn + b.cl[0] * wc + b.x * W * wf, y = ny * wn + b.cl[1] * wc + b.y * H * wf;
+      const s = tiny * wn + ((cp * 0.86) / big) * wc + b.s * wf;
       b.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(3)})`;
     }
     if (visible) raf = requestAnimationFrame(frame);

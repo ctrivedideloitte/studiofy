@@ -24,8 +24,9 @@
   body.prepend(el);
   body.classList.add("has-opener");
 
-  /* the summit is the thing the strip is about: it rides in a black tag, and the tag is what sits dead centre */
-  const unitHTML = () => `<div class="op-unit"><div class="op-col op-in"><b>One team.</b><span>One creative practice.</span></div><div class="op-col op-in op-logo op-sum"><b>Experience Summit</b><span>${summit.city} · ${summit.when}</span></div></div>`;
+  /* as in the Figma frame (14:27): the summit leads, set larger (20px bold over the city), then "One team. / One creative practice." with the second line bold.
+     The summit is what sits dead centre once the word has shrunk into it. */
+  const unitHTML = () => `<div class="op-unit"><div class="op-col op-in op-logo op-sum"><b>Experience Summit</b><span>${summit.city}</span></div><div class="op-col op-in op-team"><span>One team.</span><b>One creative practice.</b></div></div>`;
 
   /* lay the line out: enough units to cover the screen twice, so it can loop */
   let introOn = false, groupW = 0, x = 0, speed = 0, running = false, last = 0;
