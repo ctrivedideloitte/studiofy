@@ -95,7 +95,7 @@ window.SF = (function () {
   ];
 
   const capabilities = [
-    ["Research & strategy", "We talk to the people who'll use it before anyone opens a design tool.", "the-claim-that-settles-itself", "assets/photos/who-3.jpg", "A team at a whiteboard covered in sticky notes during a research workshop"],
+    ["Research & Strategy", "We talk to the people who'll use it before anyone opens a design tool.", "the-claim-that-settles-itself", "assets/photos/who-3.jpg", "A team at a whiteboard covered in sticky notes during a research workshop"],
     ["Experience design", "Journeys, flows and screens that make complex work feel simple.", "47-screens-became-9", "assets/cases/47-screens-became-9-2.jpg", "A hand sketching a screen flow with a pencil on paper"],
     ["Visual & brand", "Interfaces and identities people remember for the right reasons.", "one-system-fourteen-products", "assets/cases/one-system-fourteen-products-1.jpg", "Colour swatches, a laptop and a drawing tablet on a designer's desk"],
     ["Design systems", "One set of parts, so every team ships faster and looks like one company.", "one-system-fourteen-products", "assets/cases/one-system-fourteen-products-2.jpg", "A wall of component cards being arranged into one system"],

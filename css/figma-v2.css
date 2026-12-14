@@ -1,0 +1,51 @@
+/* Second Figma pass ("Studiofy – Home page (all folds)", 14 Dec): Helvetica Bold headlines, cyan accents,
+   statement moved to the lower left and set bold, DESIGN artwork dropped. 1440 x 900 design, sizes in vw (px / 14.4). */
+h1, h2, .display, .h-xl, .ldr-title, .stat-title, .stat-num { font-family: var(--font); font-weight: 700; }
+.cy { color: var(--cyan); }
+
+/* 02 statement */
+.neu-des { display: none; }
+.statement.neu .stmt { left: 5.139vw; top: 68.1%; width: 62.57vw; font-weight: 700; font-size: 3vw; line-height: 1.06; letter-spacing: -0.025em; }
+.statement.neu .stmt .pill { font-weight: 700; font-style: oblique; font-size: 1.1em; letter-spacing: -0.01em; }
+@media (max-width: 860px) { .statement.neu .stmt { left: var(--gutter); top: auto; bottom: 14svh; font-size: clamp(1.4rem, 6vw, 2.1rem); } }
+
+/* 03 what we do */
+#what .h-xl { font-weight: 700; font-size: 6.944vw; line-height: 1; letter-spacing: 0; }
+#what .h-xl .cy, #what .h-xl .cy * { color: var(--cyan); }
+#what .scard .t { font-weight: 700; font-size: 5.556vw !important; line-height: 1.1; letter-spacing: -0.04em; }
+@media (max-width: 860px) { #what .h-xl { font-size: 11vw; } #what .scard .t { font-size: 10vw !important; } }
+
+/* 04 pillars */
+.pl-top .pl-kicker { font-family: var(--font); font-weight: 700; letter-spacing: -0.03em; }
+.pl-col h3 { font-weight: 700; font-size: 1.549vw; line-height: 1.02; letter-spacing: -0.02em; }
+.pl-col h3 em { font-family: var(--font); font-style: normal; font-size: 1em; }
+@media (max-width: 860px) { .pl-col h3 { font-size: 1.3rem; } }
+
+/* 05 the studio, counted */
+.stat-title { font-weight: 700; font-size: 4.6vw; line-height: 1.02; letter-spacing: -0.016em; }
+.stat-num { font-weight: 700; }
+
+/* 06 proof, not portfolio */
+#work .display, .display { font-weight: 700; }
+section .display[style*="9.6rem"] { font-size: 6.944vw !important; line-height: 1; letter-spacing: 0; }
+section .display[style*="9.6rem"] + .lede, .display + .lede { font-size: 1.5vw; line-height: 1.352; max-width: none; color: rgba(255, 255, 255, 0.66); }
+@media (max-width: 860px) { section .display[style*="9.6rem"] { font-size: 12vw !important; } section .display[style*="9.6rem"] + .lede, .display + .lede { font-size: 1.05rem; } }
+
+/* 07 leadership */
+.ldr-title { font-size: 9.403vw; line-height: 0.9; letter-spacing: -0.012em; }
+.hl-card h3, .hl-card b, .hl-card strong { font-weight: 800; }
+
+/* 08 news & events */
+.feature h3 { font-weight: 700; }
+.post h3 { font-weight: 400; }
+.post .date { color: var(--cyan); font-weight: 500; }
+
+/* 09 footer */
+.bookend .sign { font-weight: 400; }
+
+/* statement entrance */
+.statement .neu-exp { transform: translateY(-105%); transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.statement .neu-bar { transform: scaleX(0); transform-origin: 0 50%; transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 550ms; }
+.statement .neu-bar + .neu-bar { transition-delay: 700ms; }
+.statement.in .neu-exp, .statement.in .neu-bar { transform: none; }
+@media (prefers-reduced-motion: reduce) { .statement .neu-exp, .statement .neu-bar { transform: none; transition: none; } }

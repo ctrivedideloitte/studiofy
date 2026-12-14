@@ -25,3 +25,11 @@
   addEventListener("resize", () => state.forEach(s => s.w = 0));
   requestAnimationFrame(tick);
 })();
+
+/* Statement fold entrance: EXPERIENCE drops in from the top edge, then the two photo bars draw in. */
+(function () {
+  const sec = document.getElementById("statement");
+  if (!sec || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (sec) sec.classList.add("in"); return; }
+  const check = () => { const r = sec.getBoundingClientRect(); if (r.top < innerHeight * 0.6 && r.bottom > 0) sec.classList.add("in"); else if (r.top > innerHeight) sec.classList.remove("in"); };
+  addEventListener("scroll", check, { passive: true }); check();
+})();
