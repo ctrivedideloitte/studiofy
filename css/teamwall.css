@@ -1,36 +1,26 @@
-/* The team wall (home, js/teamwall.js). Pinned: drift, gather into "250", let go, hover to meet. */
-.tw-sec { position: relative; height: 340vh; height: 340svh; background: var(--ink, #111); color: #fff; }
+/* The team (home, js/teamwall.js). Pinned: the "250" sign, a zoom into it, then a slowly turning galaxy of designers. Hover any bubble to flip it. */
+.tw-sec { position: relative; height: 360vh; height: 360svh; background: var(--ink, #0b0b0a); color: #fff; }
 .tw-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.tw-head { position: absolute; left: 5.139vw; top: clamp(70px, 9vh, 110px); z-index: 20; pointer-events: none; }
-.tw-kicker { margin: 0 0 0.6em; font: 600 13px/1.2 var(--font); letter-spacing: 0.04em; color: var(--lime, #c6f31e); }
-.tw-title { margin: 0; font: 700 clamp(2rem, 3.6vw, 4.4rem)/1.04 var(--font); letter-spacing: -0.03em; display: flex; flex-wrap: wrap; gap: 0 0.28em; }
-/* the three lines build up as the story moves on: the current one bright, the ones before it dimmed, the ones to come hidden */
-.tw-t { opacity: 0; transform: translateY(0.3em); transition: opacity 450ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1), color 450ms ease; }
-.tw-sticky[data-stage="1"] .tw-t1, .tw-sticky[data-stage="2"] .tw-t2, .tw-sticky[data-stage="3"] .tw-t3 { opacity: 1; transform: none; }
-.tw-sticky[data-stage="2"] .tw-t1, .tw-sticky[data-stage="3"] .tw-t1, .tw-sticky[data-stage="3"] .tw-t2 { opacity: 0.32; transform: none; }
-.tw-t3 { color: var(--lime, #c6f31e); }
-/* studio names under their clusters */
-.tw-labels { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; }
-.tw-lab { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; font: 700 clamp(12px, 1.11vw, 16px)/1.2 var(--font); color: #fff; opacity: 0; transition: opacity 350ms ease; }
-.tw-lab b { display: block; font-weight: 700; }
-.tw-lab { font-weight: 400; color: rgba(255, 255, 255, 0.6); }
-.tw-lab b { color: #fff; }
-.tw-sticky[data-stage="2"] .tw-lab { opacity: 1; }
-.tw-hint { position: absolute; right: 5.139vw; bottom: clamp(24px, 5vh, 48px); margin: 0; z-index: 20; font: 500 15px/1.3 var(--font); color: rgba(255, 255, 255, 0.72); opacity: 0; transition: opacity 400ms ease; pointer-events: none; }
-.tw-sticky.is-free .tw-hint { opacity: 1; }
+.tw-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.tw-head { position: absolute; left: 2.986vw; top: clamp(70px, 9vh, 110px); z-index: 300; pointer-events: none; }
+.tw-title { margin: 0; font: 700 clamp(2.6rem, 6.944vw, 8rem)/1 var(--font); letter-spacing: -0.035em; text-shadow: 0 2px 24px rgba(11, 11, 10, 0.6); }
+.tw-dot { color: var(--cyan, #33f0ff); }
+.tw-hint { position: absolute; right: 2.986vw; bottom: clamp(24px, 5vh, 48px); margin: 0; z-index: 300; font: 500 15px/1.3 var(--font); color: rgba(255, 255, 255, 0.72); opacity: 0; transition: opacity 400ms ease; pointer-events: none; }
+.tw-sticky.is-sign .tw-hint, .tw-sticky.is-galaxy .tw-hint { opacity: 1; }
 
-.tw-field { position: absolute; left: 0; right: 0; bottom: 0; top: clamp(150px, 24vh, 240px); }
+.tw-field { position: absolute; inset: 0; z-index: 1; }
 .tw-b { position: absolute; left: 0; top: 0; border-radius: 50%; cursor: pointer; will-change: transform; outline: none; }
 .tw-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
 .tw-f, .tw-k { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: block; }
 .tw-k { transform: rotateY(180deg); background: #2a2a2a; }
-.tw-b.on { z-index: 10; }
-.tw-b.on .tw-in { transform: scale(2.6) rotateY(180deg); }
+.tw-b.on { z-index: 1000 !important; }
+.tw-b.on .tw-in { transform: scale(var(--bs, 2.6)) rotateY(180deg); }
 .tw-b:focus-visible .tw-in { box-shadow: 0 0 0 3px var(--lime, #c6f31e); border-radius: 50%; }
-.tw-name { position: absolute; left: 50%; top: 185%; transform: translate(-50%, 6px) scale(var(--is, 1)); transform-origin: 50% 0; white-space: nowrap; text-align: center; font: 500 13px/1.35 var(--font); color: #fff; background: rgba(17, 17, 17, 0.86); padding: 6px 12px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tw-sticky.is-moving .tw-b { cursor: default; }
+/* name under the open bubble, kept at a fixed reading size whatever the bubble's scale */
+.tw-name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, calc(var(--bs, 2.6) * 50% + 10px)) scale(var(--is, 1)); transform-origin: 50% 0; white-space: nowrap; text-align: center; font: 500 13px/1.35 var(--font); color: #fff; background: rgba(11, 11, 10, 0.88); padding: 6px 12px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
 .tw-name b { display: block; font-weight: 700; }
-.tw-b.on .tw-name { opacity: 1; transform: translate(-50%, 0) scale(var(--is, 1)); transition-delay: 180ms; }
-.tw-sticky:not(.is-free) .tw-b { cursor: default; }
+.tw-b.on .tw-name { opacity: 1; transition-delay: 180ms; }
 
-@media (max-width: 860px) { .tw-lab { font-size: 10px; } .tw-sec { height: 300svh; } .tw-field { top: 170px; } .tw-head { left: 20px; top: 76px; } .tw-hint { left: 20px; right: auto; } .tw-b.on .tw-in { transform: scale(2.2) rotateY(180deg); } }
-@media (prefers-reduced-motion: reduce) { .tw-in, .tw-t, .tw-lab, .tw-name { transition: none; } }
+@media (max-width: 860px) { .tw-sec { height: 320svh; } .tw-head { left: 20px; top: 76px; } .tw-hint { left: 20px; right: auto; } }
+@media (prefers-reduced-motion: reduce) { .tw-in, .tw-name, .tw-hint { transition: none; } }

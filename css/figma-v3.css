@@ -3,14 +3,14 @@
 
 /* 02 statement: the EXPERIENCE artwork is gone; one paragraph, left of centre, the four verbs in filled capsules (prove in cyan) */
 .statement .neu-exp, .statement .neu-des { display: none; }
-.statement.neu .stmt { left: 9.306vw; top: 40.6%; width: 66.3vw; font-size: 2.917vw; line-height: 1.19; letter-spacing: -0.02em; font-weight: 700; }
-.statement.neu .stmt .pill { display: inline-block; font-weight: 700; font-style: oblique; font-size: 0.905em; line-height: 1.1; letter-spacing: -0.01em; padding: 0 0.62em; border-radius: 30px; color: rgba(255, 255, 255, 0.16); background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); transition: background 380ms ease, color 380ms ease, box-shadow 380ms ease; }
+.statement.neu .stmt { left: 9.306vw; top: 40.6%; width: 80.14vw; font-size: 3.472vw; line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; }
+.statement.neu .stmt .pill { display: inline-block; font-weight: 700; font-style: oblique; font-size: 0.76em; line-height: 1.1; letter-spacing: -0.0125em; padding: 0.04em 0.7em; vertical-align: 0.08em; border-radius: 30px; color: rgba(255, 255, 255, 0.16); background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); transition: background 380ms ease, color 380ms ease, box-shadow 380ms ease; }
 .statement.neu .stmt .pill.lit { background: var(--lime); color: var(--ink); box-shadow: none; }
 .statement.neu .stmt .pill:last-of-type.lit { background: var(--cyan); color: #000; }
 @media (max-width: 860px) { .statement.neu .stmt { left: var(--gutter); right: var(--gutter); width: auto; top: 34%; font-size: clamp(1.4rem, 6vw, 2.1rem); } }
 
 /* 03 what we do, intro: heading low on the screen, 60px; lede and link 21.6 / 19.2px, white */
-#what { padding-top: 46svh; }
+#what { padding-top: 38svh; }
 #what .h-xl { font-size: 4.167vw; line-height: 1; letter-spacing: -0.02em; }
 #what .lede { font-size: 1.5vw; line-height: 1.37; color: #fff; }
 #what .link-arrow { font-size: 1.333vw; }
@@ -30,3 +30,7 @@
 .pl-col p { font-size: 13px; line-height: 1.3; }
 .pl-cta { border-bottom: 0; font-weight: 400; }
 @media (max-width: 860px) { .pl-top .pl-kicker { font-size: clamp(2.2rem, 9vw, 3rem); } .pl-sticky { padding: 72px 20px 40px; } .pl-col { border-radius: 16px; } .pl-col h3 { font-size: 1.3rem; } }
+
+/* 03b card (14:64, 14 Dec update): the icon sits in a solid white 60px circle */
+#what .scard .ico-badge { background: #fff; color: var(--ink); box-shadow: none; }
+#what .scard .ico-badge svg { width: 30px; height: 30px; }
