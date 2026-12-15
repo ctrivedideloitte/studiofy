@@ -68,14 +68,18 @@
 
   /* scroll: middle <-> top bar; hands over to the main header */
   const hdr = () => document.getElementById("hdr"), noReel = !document.getElementById("intro");
+  let lastKey = "";
   function onScroll() {
     if (!el.classList.contains("strip") || introOn) return;
     const h = hdr(), headerOn = h && !h.classList.contains("hide");
     const atTop = noReel || scrollY > 2;
+    const gone = atTop && (!!headerOn || !noReel), key = `${atTop}|${gone}`;
+    if (key === lastKey) return;                                        // nothing changed: leave the strip alone (no style work on every scroll)
+    lastKey = key;
     el.classList.add("anim");
     el.classList.toggle("back", !atTop);
     el.classList.toggle("top", atTop);
-    el.classList.toggle("gone", atTop && (!!headerOn || !noReel));   /* home: no bar over the folds, the strip just leaves */
+    el.classList.toggle("gone", gone);   /* home: no bar over the folds, the strip just leaves */
   }
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", () => { setMid(); if (running || el.classList.contains("strip")) { const k = build(); centerOn(Math.floor(k / 2)); track.querySelectorAll(".op-in").forEach(n => n.classList.add("on")); } }, { passive: true });

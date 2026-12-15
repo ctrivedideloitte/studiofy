@@ -11,7 +11,10 @@
   if (reduce) return;
   const state = [...bars].map((t, k) => ({ t, x: -k * 37, w: 0 }));
   let last = 0;
+  const showing = () => { const r = bars[0].parentElement.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
+  let on = false;
   function tick(now) {
+    if (!showing()) { on = false; last = 0; return; }                  // hidden or off screen: stop, and wake again on scroll
     const dt = last ? Math.min(64, now - last) : 16; last = now;
     for (const s of state) {
       if (!s.w) s.w = s.t.scrollWidth / 2;
@@ -22,8 +25,10 @@
     }
     requestAnimationFrame(tick);
   }
-  addEventListener("resize", () => state.forEach(s => s.w = 0));
-  requestAnimationFrame(tick);
+  const wake = () => { if (!on && showing()) { on = true; requestAnimationFrame(tick); } };
+  addEventListener("resize", () => { state.forEach(s => s.w = 0); wake(); });
+  addEventListener("scroll", wake, { passive: true });
+  wake();
 })();
 
 /* Statement fold entrance: EXPERIENCE drops in from the top edge, then the two photo bars draw in. */

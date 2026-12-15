@@ -14,7 +14,7 @@
 .fan-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .fan-ui { position: absolute; inset: 0; pointer-events: none; }
 .fan-ui::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 65% 60% at 50% 52%, rgba(10, 10, 9, 0.62), rgba(10, 10, 9, 0.28) 85%), rgba(10, 10, 9, 0.56); }
-.ui-wall { position: absolute; left: 50%; top: 50%; width: max(2700px, 150vw); display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.2%; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+.ui-wall { position: absolute; left: 50%; top: 50%; width: max(2700px, 150vw); display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.2%; opacity: 0; will-change: opacity, transform; contain: layout paint style; }
 .ui-tile { position: relative; aspect-ratio: 16 / 10; }
 .u-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u, 14px) * 1.2); }
 .u-list { justify-content: center; gap: calc(var(--u, 14px) * 1.4); }

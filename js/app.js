@@ -1243,12 +1243,17 @@
     const vh = innerHeight;
     if (page === "home" && hdr && !heroEl) { const st = document.getElementById("statement"); hdr.classList.toggle("hide", innerWidth > 860 && (!st || st.getBoundingClientRect().bottom > 60)); }   /* home: no header until the statement fold has passed */
     if (page === "home" && hdr && heroEl) hdr.classList.toggle("hide", innerWidth > 860 && scrollY < (document.getElementById("intro") && !reduce ? document.getElementById("intro").offsetHeight - vh : heroEl.offsetHeight * 0.55) * 0.97);
-    stackCards.forEach((c, i) => {
-      const n = stackCards[i + 1]; if (!n || reduce) return;
-      const top = 84 + i * 14, nt = n.getBoundingClientRect().top, h = c.offsetHeight;
-      const ov = clamp(1 - (nt - top) / (h * 0.9));
-      c.style.transform = `scale(${1 - ov * 0.05})`; c.style.filter = `brightness(${1 - ov * 0.4})`;
-    });
+    /* stacked cards: read every position first, then write, so the browser lays the page out once per frame instead of once per card.
+       The card under the next one dims through a black sheet whose opacity changes (cheap on the GPU), not a brightness filter (a full re-render per card per frame) */
+    if (stackCards.length && !reduce) {
+      const tops = stackCards.map(c => c.getBoundingClientRect().top), hs = stackCards.map(c => c.offsetHeight);
+      stackCards.forEach((c, i) => {
+        if (i === stackCards.length - 1) return;
+        const ov = clamp(1 - (tops[i + 1] - (84 + i * 14)) / (hs[i] * 0.9));
+        const key = ov.toFixed(3); if (c.__ov === key) return; c.__ov = key;
+        c.style.transform = `scale(${(1 - ov * 0.05).toFixed(4)})`; c.style.setProperty("--dim", (ov * 0.4).toFixed(3));
+      });
+    }
     if (moves) { const r = moves.getBoundingClientRect(), p = clamp((vh * 0.78 - r.top) / (r.height + vh * 0.1)); moves.style.setProperty("--p", p.toFixed(3)); $$(".move", moves).forEach((m, i) => m.classList.toggle("on", p > (i + 0.2) / 4)); }
     if (road) {
       const r = road.getBoundingClientRect(), p = clamp((vh * 0.55 - r.top) / r.height);

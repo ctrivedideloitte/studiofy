@@ -84,6 +84,7 @@
     const r = sec.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
     const prog = clamp(-r.top / span);
     visible = r.bottom > 0 && r.top < innerHeight;
+    host.classList.toggle("is-live", visible);
     m = ss(0.04, 0.96, prog);
     const moving = m >= 0.02 && m <= 0.98;
     host.classList.toggle("is-sign", m < 0.02);

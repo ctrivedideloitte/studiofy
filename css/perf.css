@@ -1,0 +1,14 @@
+/* Performance pass (15 Dec): keeps fold-by-fold travel at full frame rate.
+   1. No backdrop blur on fixed chips. They are already 60-97% opaque, so the blur barely showed, yet a blurred fixed element has to be
+      re-blurred on every scroll frame. A slightly more opaque fill gives the same look for free. */
+.bar, .strip, #opener, .reel-scroll, .reel-label, .snd { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.bar { background-color: rgba(11, 11, 10, 0.9) !important; }
+.reel-scroll, .reel-label, .snd { background-color: rgba(11, 11, 10, 0.78) !important; }
+/* 2. The team bubbles only hold their own layers while the team fold is on screen */
+.tw-b { will-change: auto; }
+.tw-sticky.is-live .tw-b { will-change: transform; }
+/* 3. The capability cards stack: the card being covered dims through a black sheet (opacity only), not a brightness filter.
+      The photos inside keep their look without a filter of their own, so each card is one flat layer. */
+.scard { filter: none !important; }
+.scard::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: var(--dim, 0); pointer-events: none; z-index: 5; }
+.scard .art.photo img { filter: none !important; }
