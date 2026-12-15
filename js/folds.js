@@ -1,57 +1,82 @@
 /* Fold by fold (home page, desktop with a mouse or trackpad).
-   The page no longer scrolls continuously: one wheel or trackpad gesture, or one key press, carries you to the next stop and the page eases there.
-   Stops: the top of every fold. A fold taller than the screen (the pinned stories: statement, numbers, pillars, the team, the work fan)
-   gets one stop per screen of its height, so each gesture plays the next step of its animation; its last stop is where it ends.
-   The scroll-driven animations are untouched: they simply play during the eased jump instead of under the finger.
-   Left alone: touch screens (native scrolling), reduced motion, a wheel inside something that scrolls on its own,
-   and the moments the showreel holds the page (body.lock). Scrollbar drags and link jumps still work; the next gesture snaps to the nearest stop. */
+   Inside a fold the page scrolls as it always did: smooth and continuous, so a fold's own scroll animation (the statement lighting up,
+   the numbers, the cards, the pillars, the team zoom) plays at its normal speed under your finger. The only difference: the scroll stops
+   at the fold's edges. At the end of a fold, a fresh swipe (or key press) carries the whole page to the start of the next fold in one eased
+   move; at the start of a fold, a fresh swipe up carries it back to where the previous fold ends. The swipe that brings you to an edge never
+   jumps on its own, so nobody skips a fold by accident.
+   Left alone: touch screens (native scrolling), reduced motion, a wheel inside something that scrolls on its own, and the moments the
+   showreel holds the page (body.lock). A scrollbar drag or a link jump still works; the next gesture carries on from wherever you are. */
 (function () {
   if (document.body.dataset.page !== "home") return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, fine = matchMedia("(pointer: fine)").matches;
   if (reduce || !fine) return;
-  const se = document.scrollingElement || document.documentElement;
+  const se = document.scrollingElement || document.documentElement, root = document.documentElement;
   const maxY = () => se.scrollHeight - innerHeight;
-  const DUR = 950;
-  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease in and out: the fold leaves, travels, settles
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const JUMP = 850;
+  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  function stops() {
-    const vh = innerHeight, out = [0], M = maxY();
-    const folds = [...document.querySelectorAll("main > section, main > div, #site-footer")];
-    folds.forEach(f => {
-      const top = f.getBoundingClientRect().top + scrollY, h = f.offsetHeight;
-      if (h < 2) return;
-      if (h <= vh * 1.15) { out.push(top); return; }
-      const n = Math.ceil((h - vh) / vh - 0.15);
-      for (let k = 0; k <= n; k++) out.push(top + Math.min(k * vh, h - vh));
+  /* the folds: where each one starts, and where its own scrolling ends (top + height - one screen; the same as top for a fold that fits) */
+  function folds() {
+    const vh = innerHeight, M = maxY(), out = [];
+    document.querySelectorAll("main > section, main > div, #site-footer").forEach(f => {
+      const h = f.offsetHeight; if (h < 2) return;
+      const top = Math.round(f.getBoundingClientRect().top + scrollY);
+      out.push({ top: Math.min(top, M), end: Math.min(M, Math.max(top, Math.round(top + h - vh))) });
     });
-    out.push(M);
-    return out.map(y => Math.round(Math.min(M, Math.max(0, y)))).sort((a, b) => a - b).filter((y, i, a) => i === 0 || y - a[i - 1] > 40);
+    out.sort((a, b) => a.top - b.top);
+    if (out.length) out[out.length - 1].end = M;                             // the last fold runs to the bottom of the page
+    return out;
   }
+  const foldAt = (F, y) => F.find(f => y >= f.top - 2 && y <= f.end + 2);
 
-  let anim = 0, from = 0, to = 0, t0 = 0, setY = 0, acc = 0, lastWheel = 0, used = false;
-  const root = document.documentElement;
-  function go(y) {
-    from = scrollY; to = y; t0 = performance.now();
-    if (Math.abs(to - from) < 2) return;
-    cancelAnimationFrame(anim);
-    const step = now => {
-      const t = Math.min(1, (now - t0) / DUR);
-      setY = Math.round(from + (to - from) * ease(t));
-      scrollTo(0, setY);
-      anim = t < 1 ? requestAnimationFrame(step) : 0;
-      if (!anim) { root.classList.remove("sf-folding"); dispatchEvent(new Event("sf:fold")); }
-    };
-    root.classList.add("sf-folding");
-    anim = requestAnimationFrame(step);
+  /* two kinds of motion: the glide (inside a fold, eased towards a target like the old smooth scroll) and the jump (between folds, a fixed ease) */
+  let mode = "", raf = 0, cur = 0, target = 0, last = 0, from = 0, to = 0, t0 = 0, setY = 0;
+  function glide(now) {
+    const dt = Math.max(0.001, Math.min(0.05, (now - last) / 1000 || 0.016)); last = now;
+    cur += (target - cur) * (1 - Math.exp(-dt * 8.5));
+    if (Math.abs(target - cur) < 0.4) cur = target;
+    setY = Math.round(cur); scrollTo(0, cur);
+    raf = cur === target ? (mode = "", 0) : requestAnimationFrame(glide);
   }
-  function move(dir) {
-    const y = anim ? to : scrollY, s = stops();
-    let next;
-    if (dir > 0) next = s.find(v => v > y + 6); else next = [...s].reverse().find(v => v < y - 6);
-    if (next != null) go(next);
+  function jumpStep(now) {
+    const t = Math.min(1, (now - t0) / JUMP);
+    setY = Math.round(from + (to - from) * ease(t)); scrollTo(0, setY);
+    if (t < 1) { raf = requestAnimationFrame(jumpStep); return; }
+    raf = 0; mode = ""; root.classList.remove("sf-folding"); dispatchEvent(new Event("sf:fold"));
   }
-  /* a scrollbar drag or a jump from a link: stop gliding and let it be */
-  addEventListener("scroll", () => { if (anim && Math.abs(scrollY - setY) > 60) { cancelAnimationFrame(anim); anim = 0; root.classList.remove("sf-folding"); } }, { passive: true });
+  function stop() { cancelAnimationFrame(raf); raf = 0; if (mode === "jump") root.classList.remove("sf-folding"); mode = ""; }
+  function jump(y) {
+    stop();
+    from = scrollY; to = clamp(Math.round(y), 0, maxY()); if (Math.abs(to - from) < 2) return;
+    t0 = performance.now(); mode = "jump"; root.classList.add("sf-folding");
+    raf = requestAnimationFrame(jumpStep);
+  }
+  function glideBy(dy, lo, hi) {
+    if (mode !== "glide") { stop(); cur = target = scrollY; last = performance.now(); mode = "glide"; }
+    target = clamp(target + dy, lo, hi);
+    if (!raf) raf = requestAnimationFrame(glide);
+  }
+  /* a scrollbar drag or a link jump while we move: let go */
+  addEventListener("scroll", () => { if (raf && Math.abs(scrollY - setY) > 60) stop(); }, { passive: true });
+
+  /* one input step. fresh = the start of a new gesture (or a key press): only a fresh input may cross into another fold */
+  function step(dy, fresh) {
+    const F = folds(); if (!F.length) return;
+    const dir = Math.sign(dy);
+    if (mode === "jump") return;                                              // travelling between folds: let it land first, so no fold is skipped
+    const y = mode === "glide" ? target : scrollY;
+    const f = foldAt(F, y);
+    if (!f) {                                                                // between folds (after a scrollbar drag): go to the nearest one in that direction
+      const n = dir > 0 ? F.find(g => g.top > y) : [...F].reverse().find(g => g.end < y);
+      if (n) jump(dir > 0 ? n.top : n.end);
+      return;
+    }
+    const i = F.indexOf(f);
+    if (dir > 0 && y >= f.end - 1) { if (fresh && i + 1 < F.length) jump(F[i + 1].top); return; }     // at the end of a fold
+    if (dir < 0 && y <= f.top + 1) { if (fresh && i > 0) jump(F[i - 1].end); return; }               // at the start of a fold
+    glideBy(dy, f.top, f.end);                                               // inside the fold: scroll as normal, up to its edges
+  }
 
   const ownsWheel = el => {
     for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
@@ -60,30 +85,26 @@
     }
     return false;
   };
+  let lastWheel = 0;
   addEventListener("wheel", e => {
     if (e.defaultPrevented || e.ctrlKey || document.body.classList.contains("lock") || Math.abs(e.deltaX) > Math.abs(e.deltaY) || ownsWheel(e.target)) return;
-    e.preventDefault(); e.stopPropagation();                                 // the fold comes first: the work fan no longer eats the wheel (it still turns by click and arrows)
-    /* one gesture moves one fold. A gesture is a run of wheel events with no gap longer than 180ms, so a trackpad's run-on after a swipe
-       never moves a second fold, but a fresh swipe always does, even while the page is still travelling (it simply carries on to the next stop) */
-    const now = performance.now();
-    if (now - lastWheel > 180) { acc = 0; used = false; }
+    e.preventDefault(); e.stopPropagation();                                 // folds.js owns the wheel on this page (the old smooth scroll and the work fan's wheel stand aside)
+    const now = performance.now(), fresh = now - lastWheel > 180;           // a pause of 180ms starts a new gesture; a trackpad's run-on does not
     lastWheel = now;
-    if (used) return;
     const dy = e.deltaMode === 1 ? e.deltaY * 34 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-    acc += dy;
-    if (Math.abs(acc) < 24) return;
-    used = true;
-    move(Math.sign(acc)); acc = 0;
+    if (dy) step(dy, fresh);
   }, { passive: false, capture: true });
 
   addEventListener("keydown", e => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains("lock")) return;
     const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
-    const down = ["ArrowDown", "PageDown"].includes(e.key) || (e.key === " " && !e.shiftKey);
-    const up = ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey);
-    if (e.key === "Home") { e.preventDefault(); go(0); return; }
-    if (e.key === "End") { e.preventDefault(); go(maxY()); return; }
-    if (down || up) { e.preventDefault(); if (!e.repeat || !anim) move(down ? 1 : -1); }
+    const vh = innerHeight;
+    const map = { ArrowDown: 120, ArrowUp: -120, PageDown: vh * 0.85, PageUp: -vh * 0.85, " ": e.shiftKey ? -vh * 0.85 : vh * 0.85 };
+    if (e.key === "Home") { e.preventDefault(); jump(0); return; }
+    if (e.key === "End") { e.preventDefault(); jump(maxY()); return; }
+    if (!(e.key in map)) return;
+    e.preventDefault();
+    step(map[e.key], !e.repeat);
   });
-  window.SFFolds = { stops, go, move };
+  window.SFFolds = { folds, jump };
 })();
