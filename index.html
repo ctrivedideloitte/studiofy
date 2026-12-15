@@ -22,7 +22,8 @@
 <link rel="stylesheet" href="css/perf.css?v=3">
 <link rel="stylesheet" href="css/pass4.css?v=4">
 <link rel="stylesheet" href="css/andmore.css?v=2">
-<link rel="stylesheet" href="css/build.css?v=2">
+<link rel="stylesheet" href="css/build.css?v=4">
+<link rel="stylesheet" href="css/services.css?v=2">
 <script>try{if(!sessionStorage.getItem("sf_seen")&&!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("op-pre")}catch(e){}</script>
 <script>try{if(sessionStorage.getItem("sf_pt"))document.documentElement.classList.add("pt-in")}catch(e){}</script>
 <script src="js/scene.js?v=1810502200"></script>
@@ -36,27 +37,28 @@
   <div class="intro intro-reel" id="intro"><div class="intro-sticky"></div></div>
 
   <!-- F2 · One paragraph, lit word by word as you scroll -->
-  <!-- F2 · How a project goes. An ampersand is constructed from circles and guide lines (the & of &more: two things meet),
-       with the four moves underneath. Plays when the fold comes in (css/build.css; the "in" class is set by js/fold-figma.js). -->
+  <!-- F2 · Every brief arrives messy. A "D." is constructed like a drawing: guide lines, then anchor points, then the outline.
+       Everything here is driven by scroll (the fold is pinned): the heading, the drawing and the four moves (css/build.css, js/build.js). -->
   <section class="build" id="statement" aria-label="How a project goes">
-    <div class="bd-copy">
-      <p class="bd-kick">How a project goes</p>
-      <h2 class="bd-h">Every brief arrives <span>messy.</span></h2>
-      <p class="bd-p">We listen until we hear the one problem, frame it, make it, and prove it moved a number. What leaves is simple, useful and beautiful.</p>
+    <div class="bd-pin">
+      <div class="bd-copy">
+        <h2 class="bd-h"><span style="--a:0">Every brief</span> <span style="--a:0.06">arrives</span> <span class="bd-hl" style="--a:0.12">messy.</span></h2>
+        <p class="bd-p" style="--a:0.2">We listen until we hear the one problem, frame it, make it, and prove it moved a number. What leaves is simple, useful and beautiful.</p>
+      </div>
+      <div class="bd-art" aria-hidden="true">
+        <svg viewBox="0 0 600 600" fill="none"><circle class="bd-g" pathLength="1" cx="300" cy="300" r="180" style="--a:0.02;--b:0.3"/><circle class="bd-g" pathLength="1" cx="300" cy="300" r="120" style="--a:0.08;--b:0.3"/><circle class="bd-g" pathLength="1" cx="300" cy="300" r="268" style="--a:0.14;--b:0.34"/><line class="bd-g" pathLength="1" x1="40" y1="120" x2="580" y2="120" style="--a:0.0;--b:0.22"/><line class="bd-g" pathLength="1" x1="40" y1="480" x2="580" y2="480" style="--a:0.04;--b:0.22"/><line class="bd-g" pathLength="1" x1="40" y1="180" x2="580" y2="180" style="--a:0.1;--b:0.22"/><line class="bd-g" pathLength="1" x1="40" y1="420" x2="580" y2="420" style="--a:0.14;--b:0.22"/><line class="bd-g" pathLength="1" x1="40" y1="300" x2="580" y2="300" style="--a:0.18;--b:0.22"/><line class="bd-g" pathLength="1" x1="200" y1="30" x2="200" y2="570" style="--a:0.02;--b:0.22"/><line class="bd-g" pathLength="1" x1="260" y1="30" x2="260" y2="570" style="--a:0.08;--b:0.22"/><line class="bd-g" pathLength="1" x1="300" y1="30" x2="300" y2="570" style="--a:0.12;--b:0.22"/><line class="bd-g" pathLength="1" x1="480" y1="30" x2="480" y2="570" style="--a:0.16;--b:0.22"/><line class="bd-g" pathLength="1" x1="420" y1="30" x2="420" y2="570" style="--a:0.2;--b:0.22"/><line class="bd-g" pathLength="1" x1="60" y1="560" x2="470" y2="30" style="--a:0.22;--b:0.22"/><line class="bd-g" pathLength="1" x1="60" y1="40" x2="470" y2="570" style="--a:0.26;--b:0.22"/><path class="bd-g" pathLength="1" d="M300 32 L568 496 L32 496 Z" style="--a:0.24;--b:0.36"/><circle class="bd-g" pathLength="1" cx="530" cy="450" r="30" style="--a:0.3;--b:0.2"/><line class="bd-g" pathLength="1" x1="480" y1="450" x2="580" y2="450" style="--a:0.32;--b:0.22"/><line class="bd-g" pathLength="1" x1="530" y1="400" x2="530" y2="500" style="--a:0.34;--b:0.22"/>
+          <path class="bd-out" pathLength="1" style="--a:0.42;--b:0.3" d="M200 120 H300 A180 180 0 0 1 300 480 H200 Z"/>
+          <path class="bd-out" pathLength="1" style="--a:0.5;--b:0.26" d="M260 180 H300 A120 120 0 0 1 300 420 H260 Z"/>
+          <circle class="bd-out bd-dot" pathLength="1" style="--a:0.62;--b:0.14" cx="530" cy="450" r="30"/><rect class="bd-a" x="194" y="114" width="12" height="12" style="--a:0.300"/><rect class="bd-a" x="294" y="114" width="12" height="12" style="--a:0.312"/><rect class="bd-a" x="474" y="294" width="12" height="12" style="--a:0.324"/><rect class="bd-a" x="294" y="474" width="12" height="12" style="--a:0.336"/><rect class="bd-a" x="194" y="474" width="12" height="12" style="--a:0.348"/><rect class="bd-a" x="254" y="174" width="12" height="12" style="--a:0.360"/><rect class="bd-a" x="294" y="174" width="12" height="12" style="--a:0.372"/><rect class="bd-a" x="414" y="294" width="12" height="12" style="--a:0.384"/><rect class="bd-a" x="294" y="414" width="12" height="12" style="--a:0.396"/><rect class="bd-a" x="254" y="414" width="12" height="12" style="--a:0.408"/><rect class="bd-a" x="524" y="444" width="12" height="12" style="--a:0.420"/>
+        </svg>
+      </div>
+      <ol class="bd-steps">
+        <li style="--a:0.66"><span class="bd-ic" data-fill="listen"></span><div><b>Listen</b><span>Until we hear the one problem.</span></div></li>
+        <li style="--a:0.74"><span class="bd-ic" data-fill="frame"></span><div><b>Frame</b><span>Put that problem into words.</span></div></li>
+        <li style="--a:0.82"><span class="bd-ic" data-fill="make"></span><div><b>Make</b><span>Build the thing that solves it.</span></div></li>
+        <li style="--a:0.9"><span class="bd-ic" data-fill="prove"></span><div><b>Prove</b><span>Show the number it moved.</span></div></li>
+      </ol>
     </div>
-    <div class="bd-art" aria-hidden="true">
-      <svg viewBox="0 0 600 600" fill="none"><circle class="bd-g" pathLength="1" cx="285" cy="170" r="75.4" style="--d:2"/><circle class="bd-g" pathLength="1" cx="255" cy="385" r="120.5" style="--d:4"/><circle class="bd-g" pathLength="1" cx="270" cy="300" r="262" style="--d:6"/><path class="bd-g" pathLength="1" d="M300 20 L575 520 L25 520 Z" style="--d:9"/><line class="bd-g" pathLength="1" x1="40" y1="198" x2="560" y2="198" style="--d:0"/><line class="bd-g" pathLength="1" x1="40" y1="505" x2="560" y2="505" style="--d:1"/><line class="bd-g" pathLength="1" x1="40" y1="290" x2="560" y2="290" style="--d:2"/><line class="bd-g" pathLength="1" x1="285" y1="30" x2="285" y2="570" style="--d:3"/><line class="bd-g" pathLength="1" x1="255" y1="30" x2="255" y2="570" style="--d:4"/><line class="bd-g" pathLength="1" x1="135" y1="30" x2="135" y2="570" style="--d:5"/><line class="bd-g" pathLength="1" x1="375" y1="30" x2="375" y2="570" style="--d:6"/><line class="bd-g" pathLength="1" x1="548" y1="598" x2="130" y2="96" style="--d:7"/><line class="bd-g" pathLength="1" x1="420" y1="158" x2="85" y2="365" style="--d:8"/>
-        <path class="bd-fill" d="M470 505 L215 198 A75.4 75.4 0 1 1 355 198 L150 325 A120.5 120.5 0 1 0 368 345 L455 290"/>
-        <path class="bd-amp" pathLength="1" d="M470 505 L215 198 A75.4 75.4 0 1 1 355 198 L150 325 A120.5 120.5 0 1 0 368 345 L455 290"/>
-        <path class="bd-edge" pathLength="1" d="M470 505 L215 198 A75.4 75.4 0 1 1 355 198 L150 325 A120.5 120.5 0 1 0 368 345 L455 290"/><rect class="bd-a" x="463" y="498" width="14" height="14" style="--d:0"/><rect class="bd-a" x="208" y="191" width="14" height="14" style="--d:1"/><rect class="bd-a" x="348" y="191" width="14" height="14" style="--d:2"/><rect class="bd-a" x="143" y="318" width="14" height="14" style="--d:3"/><rect class="bd-a" x="361" y="338" width="14" height="14" style="--d:4"/><rect class="bd-a" x="448" y="283" width="14" height="14" style="--d:5"/><rect class="bd-a" x="278" y="88" width="14" height="14" style="--d:6"/><rect class="bd-a" x="248" y="498" width="14" height="14" style="--d:7"/>
-      </svg>
-    </div>
-    <ol class="bd-steps">
-      <li style="--k:0"><span class="bd-ic" data-fill="listen"></span><div><b>Listen</b><span>Until we hear the one problem.</span></div></li>
-      <li style="--k:1"><span class="bd-ic" data-fill="frame"></span><div><b>Frame</b><span>Put that problem into words.</span></div></li>
-      <li style="--k:2"><span class="bd-ic" data-fill="make"></span><div><b>Make</b><span>Build the thing that solves it.</span></div></li>
-      <li style="--k:3"><span class="bd-ic" data-fill="prove"></span><div><b>Prove</b><span>Show the number it moved.</span></div></li>
-    </ol>
   </section>
 
 
@@ -84,7 +86,8 @@
       <h2 class="h-xl split">From the first interview to the last <span class="cy">pixel.</span></h2>
       <div class="stack"><p class="lede" data-reveal>Eight capabilities, one team. Each one has a project behind it.</p><div data-reveal style="--d:1"><a class="link-arrow" href="how-we-work.html">How we work</a></div></div>
     </div>
-    <div class="stack-cards" data-render="capStack"></div>
+    <!-- the eight services as one bento grid: a tile pops in with each scroll, hover (or tap) flips it for the detail (js/services.js, css/services.css) -->
+    <div class="sv-pin"><div class="sv-stage"><div class="sv-grid" id="svcBento"></div></div></div>
   </section>
 
   <!-- F6 · Pillars: six columns rise into place (js/pillars.js, css/neu.css). DUMMY CONTENT until the real six pillars come in -->
@@ -115,18 +118,19 @@
 
 <script src="js/data.js?v=1810502209"></script>
 <script src="js/icons-fill.js?v=1"></script>
-<script src="js/opener.js?v=7"></script>
+<script src="js/opener.js?v=8"></script>
 <script src="js/pillars.js?v=1"></script>
 <script src="js/fold-figma.js?v=3"></script>
 <script src="js/teamwall.js?v=9"></script>
 <script src="js/folds.js?v=9"></script>
 <script src="js/perf.js?v=2"></script>
-<script src="js/app.js?v=1810502209"></script>
+<script src="js/app.js?v=1810502210"></script>
 <script src="js/wave1.js?v=1810502200"></script>
-<script src="js/wave2.js?v=1810502208"></script>
+<script src="js/wave2.js?v=1810502210"></script>
 <script src="js/wave4.js?v=1810502200"></script>
 <script src="js/wave5.js?v=1810502208"></script>
-<script src="js/services.js?v=4"></script>
+<script src="js/services.js?v=6"></script>
+<script src="js/build.js?v=1"></script>
 <script src="js/andmore.js?v=1"></script>
 <script>
 </script>

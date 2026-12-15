@@ -117,7 +117,7 @@
       screens.forEach((s, i) => {
         const d = wrapN(i - cp, ncase), w = clamp((1 - Math.abs(d) - 0.3) / 0.4), g = w * w * (3 - 2 * w), lp = wrapN(pos - (caseStart[i] || 0), n);
         s.style.opacity = (g * 0.95).toFixed(3); s.style.display = g < 0.01 ? "none" : "";   // a screen nobody can see is not rendered at all (it is a very large layer)
-        s.style.transform = `translate(-50%, -50%) rotate(-24deg) translate3d(${(-lp * 34 + d * -120).toFixed(1)}px, ${(lp * 20 + d * 60).toFixed(1)}px, 0)`;
+        s.style.transform = "translate(-50%, -50%) rotate(-24deg)";   // the screens behind hold still; only the cards on top move
       });
       num.textContent = pad((((Math.round(pos)) % n) + n) % n + 1);
     }

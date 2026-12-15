@@ -1,54 +1,38 @@
-/* F2 · How a project goes: a constructed ampersand, the statement beside it, the four moves underneath.
-   Also: the &more band on the opener, the glass menu, and the Dark blue accent (15 Dec, second pass). */
-:root { --cyan: #005587; --am-yellow: #ffff01; }
-.build { position: relative; height: 100vh; height: 100svh; min-height: 640px; background: var(--ink, #0b0b0a); color: #fff; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: 1fr auto; padding: 96px 2.986vw 0; overflow: hidden; }
+/* F2 · Every brief arrives messy: a constructed "D.", the statement beside it, the four moves underneath, all on scroll.
+   Also: the opener strip details and the glass menu. */
+.build { position: relative; height: 300vh; height: 300svh; background: var(--ink, #0b0b0a); color: #fff; --p: 0; }
+.bd-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 620px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: 1fr auto; padding: 96px 2.986vw 0; overflow: hidden; }
+/* every animated part has a start (--a) and a length (--b) on the fold's scroll progress (--p, set by js/build.js); --t is its own 0..1 */
+.build [style*="--a"] { --t: clamp(0, calc((var(--p) - var(--a)) / var(--b, 0.12)), 1); }
 .bd-copy { align-self: center; padding-right: 3vw; }
-.bd-kick { margin: 0 0 3.2vh; font: 500 clamp(0.95rem, 1.25vw, 1.25rem)/1.2 var(--font); color: rgba(255, 255, 255, 0.72); display: flex; flex-direction: column; gap: 14px; }
-.bd-kick::before { content: ""; width: 34px; height: 3px; background: var(--lime); transform: scaleX(0); transform-origin: 0 50%; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1) 100ms; }
 .bd-h { margin: 0; font: 700 clamp(2.6rem, 6.4vw, 7.4rem)/0.98 var(--font); letter-spacing: -0.04em; }
-.bd-h span { color: var(--lime); }
-.bd-p { margin: 3.6vh 0 0; max-width: 30em; font: 400 clamp(1rem, 1.35vw, 1.4rem)/1.45 var(--font); color: rgba(255, 255, 255, 0.72); }
-.bd-kick, .bd-h, .bd-p { opacity: 0; transform: translateY(26px); transition: opacity 600ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
-.bd-h { transition-delay: 120ms; } .bd-p { transition-delay: 260ms; }
-.build.in .bd-kick, .build.in .bd-h, .build.in .bd-p { opacity: 1; transform: none; }
-.build.in .bd-kick::before { transform: none; }
-
+.bd-h span { display: inline-block; opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 0.45em)); }
+.bd-h .bd-hl { color: var(--lime); }
+.bd-p { margin: 3.6vh 0 0; max-width: 30em; font: 400 clamp(1rem, 1.35vw, 1.4rem)/1.45 var(--font); color: rgba(255, 255, 255, 0.72); opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 22px)); }
 .bd-art { align-self: center; justify-self: center; width: min(100%, 68vh); }
 .bd-art svg { width: 100%; height: auto; display: block; overflow: visible; }
-.bd-g { stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1100ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--d) * 90ms); }
-.build.in .bd-g { stroke-dashoffset: 0; }
-.bd-fill { stroke: rgba(255, 255, 255, 0.14); stroke-width: 46; stroke-linejoin: round; stroke-linecap: butt; opacity: 0; transition: opacity 700ms ease 1500ms; }
-.bd-amp { stroke: var(--lime); stroke-width: 46; stroke-linejoin: round; stroke-linecap: butt; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1700ms cubic-bezier(0.65, 0, 0.35, 1) 1900ms; }
-.bd-edge { stroke: var(--ink, #0b0b0a); stroke-width: 2; stroke-dasharray: 0.012 0.012; opacity: 0; }
-.build.in .bd-fill { opacity: 1; } .build.in .bd-amp { stroke-dashoffset: 0; }
-.bd-a { fill: var(--lime); stroke: var(--ink, #0b0b0a); stroke-width: 2; transform-box: fill-box; transform-origin: 50% 50%; transform: scale(0); transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(1000ms + var(--d) * 110ms); }
-.build.in .bd-a { transform: scale(1); }
-/* once built, the guides breathe a little */
-.build.in .bd-art svg { animation: bdTurn 14s ease-in-out 3.8s infinite alternate; transform-origin: 50% 50%; }
-@keyframes bdTurn { to { transform: rotate(-4deg) scale(1.02); } }
-
+.bd-g { stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--t)); }
+.bd-out { stroke: var(--lime); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--t)); }
+.bd-dot { fill: var(--lime); fill-opacity: calc(var(--t) * var(--t)); }
+.bd-a { --b: 0.05; fill: var(--ink, #0b0b0a); stroke: var(--lime); stroke-width: 2; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 50%; transform: scale(var(--t)); }
 .bd-steps { grid-column: 1 / -1; list-style: none; margin: 0; padding: 3.2vh 0 4.4vh; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255, 255, 255, 0.18); }
-.bd-steps li { display: flex; align-items: center; gap: 18px; padding: 0 2vw; border-left: 1px solid rgba(255, 255, 255, 0.18); opacity: 0; transform: translateY(18px); transition: opacity 500ms ease calc(2600ms + var(--k) * 260ms), transform 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(2600ms + var(--k) * 260ms); }
+.bd-steps li { --b: 0.08; display: flex; align-items: center; gap: 18px; padding: 0 2vw; border-left: 1px solid rgba(255, 255, 255, 0.18); opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 18px)); }
 .bd-steps li:first-child { border-left: 0; padding-left: 0; }
-.build.in .bd-steps li { opacity: 1; transform: none; }
 .bd-ic { flex: none; width: clamp(48px, 4.4vw, 68px); aspect-ratio: 1; border-radius: 26%; background: var(--lime); color: var(--ink, #0b0b0a); display: grid; place-items: center; }
-.bd-steps li:last-child .bd-ic { background: var(--cyan); color: #fff; }
+.bd-steps li:last-child .bd-ic { background: var(--cyan); }
 .bd-ic svg { width: 54%; height: 54%; }
 .bd-steps b { display: block; font: 700 clamp(1.1rem, 1.55vw, 1.6rem)/1.1 var(--font); letter-spacing: -0.02em; }
 .bd-steps div span { display: block; margin-top: 6px; font: 400 clamp(0.82rem, 1vw, 1.05rem)/1.3 var(--font); color: rgba(255, 255, 255, 0.66); }
-@media (max-width: 860px) { .build { height: auto; grid-template-columns: 1fr; padding: 88px 20px 0; } .bd-art { width: 76%; margin: 24px auto; } .bd-steps { grid-template-columns: 1fr 1fr; row-gap: 22px; } .bd-steps li:nth-child(3) { border-left: 0; padding-left: 0; } }
-@media (prefers-reduced-motion: reduce) { .build * { transition: none !important; animation: none !important; } .bd-kick, .bd-h, .bd-p, .bd-steps li { opacity: 1; transform: none; } .bd-g, .bd-amp { stroke-dashoffset: 0; } .bd-a { transform: none; } .bd-fill { opacity: 1; } }
+@media (max-width: 860px) { .build { height: auto; --p: 1; } .bd-pin { position: static; height: auto; min-height: 0; grid-template-columns: 1fr; padding: 88px 20px 0; } .bd-art { width: 76%; margin: 24px auto; } .bd-steps { grid-template-columns: 1fr 1fr; row-gap: 22px; } .bd-steps li:nth-child(3) { border-left: 0; padding-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .build { height: auto; --p: 1; } .bd-pin { position: static; height: auto; padding-bottom: 0; } }
 
-/* opener: the &more band. Yellow is the spark that carries the summit name and the date */
-#opener, #opener.strip, #opener .strip { background: var(--am-yellow) !important; }
-html.op-pre body::after { background: var(--am-yellow) !important; }
-.op-word { font: 500 min(9.2vw, 168px)/0.95 "Bricolage Grotesque", var(--font) !important; letter-spacing: -0.04em !important; color: #000 !important; }
-#opener .op-col.op-sum { flex-direction: row !important; display: flex; align-items: center; gap: 14px; font-family: "DM Sans", var(--font); color: #000; }
+/* opener strip: the original green, with the &more mark and the summit name, dates and city */
+#opener .op-col.op-sum { flex-direction: row !important; display: flex; align-items: center; gap: 14px; }
 #opener .op-col.op-sum .op-amp { height: 30px; width: auto; display: block; }
-#opener .op-col.op-sum b { font-size: 13px !important; line-height: 1 !important; font-weight: 500 !important; letter-spacing: 0.28em; text-transform: uppercase; }
-#opener .op-col.op-sum i { width: 1.5px; height: 16px; background: #000; }
+#opener .op-col.op-sum b { font-size: 16px !important; line-height: 1 !important; font-weight: 700 !important; }
+#opener .op-col.op-sum i { width: 1.5px; height: 16px; background: currentColor; }
 #opener .op-col.op-sum span { font-size: 14px; font-weight: 400; }
-#opener .op-col.op-team { font-family: "DM Sans", var(--font); color: #000; }
+.op-word { font-size: min(9.6vw, 176px) !important; letter-spacing: -0.045em !important; }
 
 /* the menu: glass. A translucent, blurred bar with a bright top edge; the current page sits in a lighter glass pill */
 .bar { background: rgba(38, 38, 36, 0.52) !important; -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 30px rgba(0, 0, 0, 0.28) !important; height: 52px; padding: 0 6px; }
@@ -60,21 +44,6 @@ html.op-pre body::after { background: var(--am-yellow) !important; }
 .snd { background-color: rgba(38, 38, 36, 0.52) !important; -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.1) !important; }
 @media (prefers-reduced-transparency: reduce) { .bar, .snd { background: #1c1c1a !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 
-/* Dark blue on a dark page: full stops and small accents take the lighter end of the &more gradient so they stay visible; fills use Dark blue with white type */
-.cy, .fs, .fstop, .tw-dot, .pl-top .pl-kicker .fs { color: #3fc3ec !important; }
-.statement.neu .stmt .pill:last-of-type.lit { background: var(--cyan); color: #fff; }
-
-/* services bento: only the number, the name, one line and the picture; a quiet hover inside the card */
-.stack-cards .scard .head .link-arrow, .stack-cards .scard .specs { transition: opacity 250ms ease; }
-.stack-cards.to-bento .scard .head .link-arrow, .stack-cards.to-bento .scard .specs { opacity: 0; }
-/* the one line is scaled back up to a reading size (a transform, so the card's layout, and with it the scroll, never shifts) */
-.stack-cards .scard .d { transform-origin: 0 100%; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
-.stack-cards.is-bento .scard .d { transform: scale(var(--dk, 1)); max-width: calc(46ch / var(--dk, 1)) !important; opacity: 0.85 !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.stack-cards.is-bento .scard:hover { translate: none !important; box-shadow: none !important; }
-.stack-cards.is-bento .scard .art img { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
-.stack-cards.is-bento .scard:hover .art img { transform: scale(1.06); }
-.stack-cards.is-bento .scard .ico-badge { transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.stack-cards.is-bento .scard:hover .ico-badge { transform: rotate(-8deg) scale(1.08); }
 .ico-fill { display: block; }
 /* numbers: the studio logo circles are not interactive */
 .stat-lgs .sl-link { pointer-events: none !important; }
