@@ -9,6 +9,9 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const GAP = 12, TOP = 96;
+  /* filled icons read at any size; the line ones thinned out on a big screen */
+  const CI = ["search", "layout", "drop", "blocks", "type", "motion", "access", "nodes"];
+  if (window.SFIcon) cards.forEach((c, i) => { const b = c.querySelector(".ico-badge"); if (b) b.innerHTML = SFIcon(CI[i], 30); });
   let cell = [], y0 = 0, span = 1, p = -1;
 
   function cardY(i) {                                                        // the scroll position at which card i has just landed on the stack
@@ -43,7 +46,7 @@
       if (p <= 0) { c.style.transform = `scale(${s0.toFixed(4)})`; c.style.removeProperty("--dimk"); return; }
       const q = cell[i], ty = (TOP + q.y) - (84 + i * 14);
       c.style.transform = `translate(${(q.x * p).toFixed(1)}px, ${(ty * p).toFixed(1)}px) scale(${(s0 + (q.s - s0) * p).toFixed(4)})`;
-      c.style.setProperty("--dimk", (1 - p).toFixed(3));
+      c.style.setProperty("--dimk", (1 - p).toFixed(3)); c.style.setProperty("--dk", Math.max(1, 15 / (21.6 * q.s)).toFixed(3));
     });
   }
   let raf = 0;
@@ -62,3 +65,6 @@
   addEventListener("load", () => { p = -1; measure(); paint(); });
   setTimeout(() => { p = -1; measure(); paint(); }, 1500);
 })();
+
+/* the four moves on the "How a project goes" fold use the same filled icons */
+document.querySelectorAll("[data-fill]").forEach(e => { if (window.SFIcon) e.innerHTML = SFIcon(e.dataset.fill, 32); });

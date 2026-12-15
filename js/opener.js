@@ -15,7 +15,7 @@
   const el = document.createElement("div");
   el.id = "opener"; el.setAttribute("aria-hidden", "true");
   const word = document.createElement("div"); word.className = "op-word";
-  word.innerHTML = [..."experience"].map(ch => `<span>${ch}</span>`).join("");
+  word.innerHTML = [..."Experience Summit"].map(ch => `<span>${ch === " " ? "&nbsp;" : ch}</span>`).join("");
   const track = document.createElement("div"); track.className = "op-track";
   const links = [["work.html", "Work"], ["how-we-work.html", "How we work"], ["news.html", "News & events"], ["about.html", "About"]];
   const bar = document.createElement("div"); bar.className = "op-bar";
@@ -26,7 +26,8 @@
 
   /* as in the Figma frame (14:27): the summit leads, set larger (20px bold over the city), then "One team. / One creative practice." with the second line bold.
      The summit is what sits dead centre once the word has shrunk into it. */
-  const unitHTML = () => `<div class="op-unit"><div class="op-col op-in op-logo op-sum"><b>Experience Summit</b><span>${summit.city}</span></div><div class="op-col op-in op-team"><span>One team.</span><b>One creative practice.</b></div></div>`;
+  /* the &more band: its mark, the summit name in spaced capitals, a rule, the dates and the city; then the team line */
+  const unitHTML = () => `<div class="op-unit"><div class="op-col op-in op-logo op-sum"><img class="op-amp" src="assets/andmore/logo-black.png" alt="&amp;more"><b>Experience Summit</b><i></i><span>${summit.when} · ${summit.city}</span></div><div class="op-col op-in op-team"><span>One team.</span><b>One creative practice.</b></div></div>`;
 
   /* lay the line out: enough units to cover the screen twice, so it can loop */
   let introOn = false, groupW = 0, x = 0, speed = 0, running = false, last = 0;
@@ -98,7 +99,7 @@
     const letters = [...word.children];
     const at = (ms, fn) => setTimeout(fn, ms);
     /* 1. type in */
-    letters.forEach((im, i) => at(300 + i * 75, () => im.classList.add("on")));
+    letters.forEach((im, i) => at(300 + i * 60, () => im.classList.add("on")));
     /* 2. shrink into the summit tag */
     at(1500, () => {
       word.classList.add("shrink");

@@ -110,7 +110,7 @@
   document.body.insertAdjacentHTML("afterbegin", `
     <a class="skip" href="#main">Skip to content</a>
     <header class="header ${page === "home" ? "hide" : ""}" id="hdr"><div class="bar">
-      <nav class="nav" aria-label="Main"><a href="index.html"${cur("home")}>Home</a>${links.map(l => `<a href="${l[0]}"${cur(l[2])}>${l[1]}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Main"><a href="index.html"${cur("home")}>Experience Design</a>${links.map(l => `<a href="${l[0]}"${cur(l[2])}>${l[1]}</a>`).join("")}</nav>
       <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mmenu">Menu</button>
     </div></header>
     <div class="mobile-menu" id="mmenu" aria-hidden="true">
@@ -391,7 +391,7 @@
       o.k.onload = () => { o.nw = o.k.naturalWidth || 1; o.nh = o.k.naturalHeight || 1; const c = document.createElement("canvas"); c.width = o.nw; c.height = o.nh; const g = c.getContext("2d"); g.drawImage(o.k, 0, 0, o.nw, o.nh); g.globalCompositeOperation = "source-in"; g.fillStyle = "#fff"; g.fillRect(0, 0, o.nw, o.nh); o.w = c; o.ok = true; render(cur); };
       o.k.src = src; return o;
     };
-    const STUDIO_LOGOS = SF.studios.map(s => mkLogo((SF.logos && SF.logos[s.slug]) || "assets/logo-mark-black.png"));
+    const STUDIO_LOGOS = SF.studios.map(s => mkLogo((SF.logos && SF.logos[s.slug]) || "assets/studio-logos/kolkata-k.png"));
     /* each logo circle is also a real link to that studio (placed over the canvas while the logos show), so it can be clicked, tabbed to and read out */
     const lgBox = document.createElement("div"); lgBox.className = "stat-lgs"; cv.parentElement.appendChild(lgBox);
     const LGA = SF.studios.map(s => { const a = document.createElement("a"); a.className = "sl-link"; a.href = `about.html#studio-${s.slug}`; a.setAttribute("aria-label", `${s.name} studio`); a.tabIndex = -1; lgBox.appendChild(a); return a; });
@@ -461,10 +461,10 @@
       if (lw > 0.01 && spots.length >= SF.studios.length) {
         const a = soft(lw);                                                       // one logo on each black circle; the green one in the middle stays empty
         if (lgHover >= 0 && spots[lgHover]) { ctx.strokeStyle = `rgb(${LIME[0]},${LIME[1]},${LIME[2]})`; ctx.lineWidth = Math.max(3, rd * 0.045); ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(spots[lgHover][0], spots[lgHover][1], rd - ctx.lineWidth / 2, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
-        STUDIO_LOGOS.forEach((L, j) => placeLogo(L, spots[j][0], spots[j][1], rd * (j === lgHover ? 1.08 : 1), a, false));
+        STUDIO_LOGOS.forEach((L, j) => placeLogo(L, spots[j][0], spots[j][1], rd, a, false));
       }
       setLinks(spots, rd, lw > 0.85 && spots.length >= SF.studios.length);
-      if (fe > 0.003 && logo.complete && logo.naturalWidth) {                  // the Studiofy wordmark settles into the green circle
+      if (false && fe > 0.003 && logo.complete && logo.naturalWidth) {   // wordmark removed (15 Dec): the green circle stays empty                  // the Studiofy wordmark settles into the green circle
         const sw = R * 1.3 * (0.72 + 0.28 * fe), sh = sw * logo.naturalHeight / logo.naturalWidth;
         ctx.globalAlpha = fe; ctx.drawImage(logo, cx - sw / 2, cy - sh / 2, sw, sh); ctx.globalAlpha = 1;
       }

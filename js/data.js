@@ -140,7 +140,7 @@ window.SF = (function () {
   const recognition = [["2026", "Experience Summit: the first event with every studio on one floor", "Hyderabad"], ["2025", "Talk: Designing a claim around the moment of loss", "Pune studio"], ["2025", "Workshop: Research in three languages, open to every studio", "Pune research lab"], ["2024", "One design system shared by fourteen product teams", "Mumbai studio"]];
 
   // Studio logos (black artwork, shown white on the dark cards). Kolkata has none yet: its name is shown instead.
-  const logos = { mumbai: "assets/studios/mumbai.png", pune: "assets/studios/pune.png", bengaluru: "assets/studios/bengaluru.png", hyderabad: "assets/studios/hyderabad.png", chennai: "assets/studios/chennai.svg", gurugram: "assets/studios/gurugram.png" };
+  const logos = { mumbai: "assets/studio-logos/khopchaa-k.png", pune: "assets/studio-logos/wada-k.png", bengaluru: "assets/studio-logos/namma-studio-k.png", hyderabad: "assets/studio-logos/m-k.png", chennai: "assets/studio-logos/madras-studio-k.png", gurugram: "assets/studio-logos/chaupaal-k.png", kolkata: "assets/studio-logos/kolkata-k.png" };
   /* Leadership on the home page: eight people. Names are invented placeholders until the real ones are supplied; roles and places are stand-ins too
      (1 Creative Fellow, 2 and 3 Group Creative Directors, 4 to 8 Creative Directors). `studio` is the slug of the studio the person is based in. */
   const leaders = [
