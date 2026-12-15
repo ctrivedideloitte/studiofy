@@ -135,6 +135,15 @@ window.SF = (function () {
 
   const stats = [["240", "designers"], ["7", "studios, one team"], ["1,000+", "projects shipped"], ["120", "industries served"], ["150+", "design systems built"], ["12,000", "hours of research with real users"], ["62%", "of clients come back for the next phase"], ["9", "disciplines under one roof"]];
 
+  // The six pillars (from the pillars board, Dec 2026): [name, the business concern it answers, what it does for the business]
+  const pillars = [
+    ["Art of the possible", "How do I open a conversation beyond the work we already do?", "Create a broader opportunity"],
+    ["Human insight", "Are we committing money and effort to the right problem?", "Improve the investment decision"],
+    ["Shared vision", "Our stakeholders support transformation, but want different things.", "Secure a shared commitment"],
+    ["Transformation roadmap", "We have a platform plan. What will each phase change for the business?", "Prioritise the transformation"],
+    ["Product & service design", "Will the solution work in practice without costly changes later?", "Protect delivery margin and value"],
+    ["Future of service", "How do we improve service without continually adding effort and cost?", "Improve service economics"]
+  ];
   const summit = { state: "before", city: "Hyderabad", when: "29–30 January 2027", line: "250 designers, every studio, two days of talks, crits and work on the wall." };
 
   const recognition = [["2026", "Experience Summit: the first event with every studio on one floor", "Hyderabad"], ["2025", "Talk: Designing a claim around the moment of loss", "Pune studio"], ["2025", "Workshop: Research in three languages, open to every studio", "Pune research lab"], ["2024", "One design system shared by fourteen product teams", "Mumbai studio"]];
@@ -153,5 +162,5 @@ window.SF = (function () {
     { name: "Sameer Khanna", role: "Creative Director", studio: "gurugram" },
     { name: "Nikhil Desai", role: "Creative Director", studio: "mumbai" }
   ];
-  return { logos, leaders, useCaseImages, disciplines, studios, cases, posts, capabilities, capSpecs, voices, moves, stats, summit, recognition };
+  return { pillars, logos, leaders, useCaseImages, disciplines, studios, cases, posts, capabilities, capSpecs, voices, moves, stats, summit, recognition };
 })();

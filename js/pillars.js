@@ -10,14 +10,14 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = t => 1 - Math.pow(1 - t, 3);
-  const pillars = (SF.pillars || [1, 2, 3, 4, 5, 6].map(i => ["Pillar name", "One line about this pillar goes here. Dummy text."])).map(c => ({ name: c[0], line: c[1], href: c.href || "how-we-work.html" }));
+  const pillars = (SF.pillars || [1, 2, 3, 4, 5, 6].map(i => ["Pillar name", "One line about this pillar goes here. Dummy text."])).map(c => ({ name: c[0], line: c[1], so: c[2] || "", href: c.href || "how-we-work.html" }));
   const arrow = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h10M7 2l4 4-4 4"/></svg>';
 
   host.innerHTML = pillars.map((p, i) => {
     const sp = p.name.indexOf(" "), a = sp > 0 ? p.name.slice(0, sp) : p.name, b = sp > 0 ? p.name.slice(sp + 1) : "";
     return `<article class="pl-col" style="--i:${i}">
       <span class="pl-n">${String(i + 1).padStart(2, "0")}</span><span class="pl-line" aria-hidden="true"></span>
-      <div class="pl-foot"><h3><span>${esc(a)}</span>${b ? `<em>${esc(b)}</em>` : ""}</h3><p>${esc(p.line)}</p>
+      <div class="pl-foot"><h3><span>${esc(a)}</span>${b ? `<em>${esc(b)}</em>` : ""}</h3><p class="pl-q">${esc(p.line)}</p>${p.so ? `<p class="pl-so">${esc(p.so)}</p>` : ""}
       <a class="pl-cta" href="${esc(p.href)}">Explore pillar ${arrow}</a></div></article>`;
   }).join("");
   const cols = [...host.children], n = cols.length;

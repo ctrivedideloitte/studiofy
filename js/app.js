@@ -464,11 +464,14 @@
         STUDIO_LOGOS.forEach((L, j) => placeLogo(L, spots[j][0], spots[j][1], rd, a, false));
       }
       setLinks(spots, rd, lw > 0.85 && spots.length >= SF.studios.length);
-      if (fe > 0.003) {                                                         // the last green circle holds the Deloitte "D." in black
-        const k = 0.72 + 0.28 * fe, fs = R * 1.05 * k;
-        ctx.save(); ctx.globalAlpha = fe; ctx.fillStyle = "#0b0b0a"; ctx.font = `700 ${fs.toFixed(1)}px "Helvetica Neue", Helvetica, Arial, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-        const w = ctx.measureText("D").width, dx = cx - fs * 0.1, by = cy + fs * 0.36;
-        ctx.fillText("D", dx, by); ctx.beginPath(); ctx.arc(dx + w / 2 + fs * 0.13, by - fs * 0.085, fs * 0.085, 0, 6.2832); ctx.fill(); ctx.restore();
+      { /* the Deloitte "D." comes out in the green circle as the studios' logos arrive, and grows with the circle at the end */
+        const da = Math.max(soft(lw), fe);
+        if (da > 0.003) {
+          const fs = Math.max(0.6, ra) * 1.05 * (0.6 + 0.4 * da);
+          ctx.save(); ctx.globalAlpha = da; ctx.fillStyle = "#0b0b0a"; ctx.font = `700 ${fs.toFixed(1)}px "Helvetica Neue", Helvetica, Arial, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+          const w = ctx.measureText("D").width, dx = cx - fs * 0.1, by = cy + fs * 0.36;
+          ctx.fillText("D", dx, by); ctx.beginPath(); ctx.arc(dx + w / 2 + fs * 0.13, by - fs * 0.085, fs * 0.085, 0, 6.2832); ctx.fill(); ctx.restore();
+        }
       }
     }
 

@@ -7,15 +7,16 @@
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const ICON = ["search", "layout", "drop", "blocks", "type", "motion", "access", "nodes"];
     const ic = (i, s) => (window.SFIcon ? SFIcon(ICON[i], s) : "");
-    /* what each tile shows on its face: a look (theme) and a visual */
+    /* three kinds of face only: a photo, a plain colour with drawn rings (the same construction lines as the second fold), and one moving piece */
+    const RING = () => `<span class="sv-rings"></span>`;
     const FACE = [
       { th: "photo", v: i => `<img class="sv-img" src="${esc(caps[i][3])}" alt="" loading="lazy" decoding="async">` },
-      { th: "paper", v: () => `<div class="sv-wire"><i></i><i></i><i></i><i></i><b></b></div>` },
-      { th: "dark", v: () => `<div class="sv-sw"><i></i><i></i><i></i><i></i></div>` },
-      { th: "lime", v: () => `<div class="sv-blocks">${"<i></i>".repeat(10)}</div>` },
-      { th: "paper", v: () => `<div class="sv-aa">Aa<i></i></div>` },
-      { th: "dark", v: () => `<div class="sv-mo"><i></i><b></b></div>` },
-      { th: "cyan", v: i => `<div class="sv-big">${ic(i, 120)}</div>` },
+      { th: "paper", v: RING },
+      { th: "cyan", v: RING },
+      { th: "dark", v: RING },
+      { th: "dark", v: RING },
+      { th: "paper", v: () => `<div class="sv-mo"><i></i></div>` },
+      { th: "lime", v: RING },
       { th: "photo", v: i => `<img class="sv-img" src="${esc(caps[i][3])}" alt="" loading="lazy" decoding="async">` }
     ];
     const cases = SFd.cases || [];
@@ -24,7 +25,7 @@
       return `<div class="sv-tile ${f.th}" style="--k:${i}" tabindex="0" role="group" aria-label="${esc(c[0])}">
         <div class="sv-in">
           <div class="sv-f">${f.v(i)}<span class="sv-ic">${ic(i, 26)}</span><b class="sv-name">${esc(c[0])}</b></div>
-          <div class="sv-b"><b class="sv-name">${esc(c[0])}</b><p>${esc(c[1])}</p>${sp ? `<p class="sv-get">${esc(sp[0])}. ${esc(sp[1])}.</p>` : ""}${cs ? `<a href="case.html?c=${esc(cs.slug)}">See it in ${esc(cs.title.replace(/\.$/, ""))} →</a>` : ""}</div>
+          <div class="sv-b"><p>${esc(c[1])}</p>${sp ? `<p class="sv-get">${esc(sp[0])}. ${esc(sp[1])}.</p>` : ""}${cs ? `<a href="case.html?c=${esc(cs.slug)}">See it in ${esc(cs.title.replace(/\.$/, ""))} →</a>` : ""}</div>
         </div></div>`;
     }).join("");
     const tiles = [...grid.children], pin = grid.closest(".sv-pin");
