@@ -38,5 +38,4 @@
 /* footer: "Simple." in bold, like the section headings */
 .bookend .sign { font-weight: 700; }
 /* the Summit card's line: 30% smaller */
-.feature h3 { font-size: clamp(1.82rem, 4.9vw, 5.18rem); }
 .foot-word { font: 700 1.5rem/1 var(--font); letter-spacing: -0.03em; }

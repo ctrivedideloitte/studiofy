@@ -933,12 +933,16 @@
 
   R.homeNews = el => {
     const sm = SF.summit;
-    el.innerHTML = `<article class="feature on-photo" data-reveal>
+    el.innerHTML = `<article class="feature am" data-reveal>
         <a class="feature-link" href="event.html" aria-label="Experience Summit, ${esc(sm.city)}, ${esc(sm.when)}"></a>
-        <div class="art photo"><img src="assets/photos/ritual-1.jpg" alt="A speaker presenting to a seated crowd in a bright studio space" width="1600" height="1000" loading="lazy" decoding="async"></div>
-        <div class="feature-tags"><span class="hot">Experience Summit</span><span>${esc(sm.city)}</span><span>${esc(sm.when)}</span></div>
-        <div><h3>Every studio. One floor<span class="fstop">.</span></h3></div>
-        <div class="stack"><p class="lede" style="max-width:30ch">${esc(sm.line)}</p>${btn("event.html", "See the Summit")}</div>
+        <div class="am-band"><b>Experience Summit</b><i></i><span>${esc(sm.when)} · ${esc(sm.city)}</span></div>
+        <div class="am-copy">
+          <h3>Design is more than what meets the eye.</h3>
+          <p class="am-sub">All that. &amp;more.</p>
+          <div class="am-days"><span class="d1">Day 1 · 29 Jan · Live proof</span><span class="d2">Day 2 · 30 Jan · Design Stories</span></div>
+          <div class="am-foot"><img src="assets/andmore/logo-black.png" alt="&amp;more" width="44" height="63"><p>Hosted by the USI Experience Design team<br>for USI leaders</p>${btn("event.html", "See the Summit")}</div>
+        </div>
+        <div class="am-art" aria-hidden="true"><img src="assets/andmore/amp.png" alt="" width="643" height="721" loading="lazy" decoding="async"><span class="am-eye"><i></i></span></div>
       </article>
       <div style="margin-top:clamp(28px,4vw,56px)">${SF.posts.filter(p => p.type !== "Event").slice(0, 3).map(postHTML).join("")}</div>`;
   };
