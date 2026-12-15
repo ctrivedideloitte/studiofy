@@ -55,7 +55,7 @@
          of the stroke), so the overlapping contours inside the font's letters never show as extra lines */
       g2.setAttribute("transform", g.getAttribute("transform")); gs.setAttribute("transform", g.getAttribute("transform")); g2.setAttribute("opacity", (enter * (1 - clamp(z * 2.5))).toFixed(3));
       /* the dark sheet thins out as the window opens, so the section is simply there */
-      o.style.opacity = (1 - clamp((p - 0.8) / 0.18)).toFixed(3);
+      o.style.opacity = (1 - clamp((p - 0.5) / 0.35)).toFixed(3);
     }
     let raf = 0;
     const tick = () => { raf = 0; paint(); };

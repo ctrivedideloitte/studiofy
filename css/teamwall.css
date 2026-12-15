@@ -1,29 +1,33 @@
-/* The team (home, js/teamwall.js). Two steps: the "250" sign, then a zoom into one bento grid of rounded photo tiles. Hover a tile: it flips to its studio's logo. */
+/* The team (home, js/teamwall.js). The "250" sign, then a zoom into an endless grid of rounded photo tiles:
+   studio logo on the photo, name underneath, filter chips by studio. Drag to move the wall. */
 .tw-sec { position: relative; height: 200vh; height: 200svh; background: var(--ink, #0b0b0a); color: #fff; }
 .tw-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.tw-head { position: absolute; left: 2.986vw; top: clamp(76px, 10vh, 112px); z-index: 300; pointer-events: none; }
-.tw-title { margin: 0; font: 700 clamp(2.2rem, 4.167vw, 5rem)/1 var(--font); letter-spacing: -0.03em; }
+.tw-head { position: absolute; left: 2.986vw; right: 2.986vw; top: clamp(76px, 10vh, 112px); z-index: 300; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; pointer-events: none; }
+.tw-title { margin: 0; font: 700 clamp(2.2rem, 4.167vw, 5rem)/1 var(--font); letter-spacing: -0.03em; text-shadow: 0 2px 24px rgba(11, 11, 10, 0.7); }
 .tw-dot { color: var(--cyan, #33f0ff); }
-.tw-hint { position: absolute; right: 2.986vw; top: clamp(92px, 12.4vh, 136px); margin: 0; z-index: 300; font: 500 15px/1.3 var(--font); color: rgba(255, 255, 255, 0.72); opacity: 0; transition: opacity 400ms ease; pointer-events: none; }
-.tw-sticky.is-sign .tw-hint, .tw-sticky.is-wall .tw-hint { opacity: 1; }
+.tw-filter { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 99px; background: rgba(11, 11, 10, 0.9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); pointer-events: auto; opacity: 0; transform: translateY(8px); transition: opacity 400ms ease, transform 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tw-sticky.is-wall .tw-filter { opacity: 1; transform: none; }
+.tw-sticky:not(.is-wall) .tw-filter { pointer-events: none; }
+.tw-filter button { border: 0; background: transparent; color: rgba(255, 255, 255, 0.72); font: 500 14px/1 var(--font); padding: 10px 15px; border-radius: 99px; cursor: pointer; transition: background 200ms ease, color 200ms ease; }
+.tw-filter button:hover { color: #fff; }
+.tw-filter button.on { background: var(--lime, #c6f31e); color: var(--ink, #0b0b0a); }
+.tw-hint { position: absolute; left: 2.986vw; bottom: 22px; margin: 0; z-index: 300; font: 500 14px/1.3 var(--font); color: rgba(255, 255, 255, 0.8); background: rgba(11, 11, 10, 0.86); padding: 8px 14px; border-radius: 99px; opacity: 0; transition: opacity 400ms ease; pointer-events: none; }
+.tw-sticky.is-wall.can-pan .tw-hint { opacity: 1; }
 
-.tw-field { position: absolute; left: 0; right: 0; bottom: 0; top: clamp(150px, 21vh, 210px); z-index: 1; }
-.tw-b { position: absolute; left: 0; top: 0; cursor: pointer; outline: none; }
-.tw-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
-.tw-f, .tw-k { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 24%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: block; }
-.tw-f { object-fit: cover; background: #2a2a26; }
-.tw-k { transform: rotateY(180deg); background: #1c1c1a; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); display: grid; place-items: center; }
-.tw-k img { max-width: 68%; max-height: 46%; object-fit: contain; display: block; }
-.tw-k b { font: 700 16%/1 var(--font); font-size: clamp(6px, 1.1vw, 15px); letter-spacing: 0.02em; color: #fff; }
-.tw-b.on { z-index: 1000; }
-.tw-b.on .tw-in { transform: scale(var(--bs, 2.6)) rotateY(180deg); }
-.tw-b.on .tw-k b { font-size: calc(15px / var(--bs, 1)); }
-.tw-b:focus-visible .tw-in { box-shadow: 0 0 0 3px var(--lime, #c6f31e); border-radius: 24%; }
-.tw-sticky.is-moving .tw-b { cursor: default; }
-/* name under the open tile, kept at a fixed reading size whatever the tile's scale */
-.tw-name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, var(--dy, 60px)) scale(var(--is, 1)); transform-origin: 50% 0; white-space: nowrap; text-align: center; font: 500 13px/1.35 var(--font); color: #fff; background: rgba(11, 11, 10, 0.92); padding: 6px 12px; border-radius: 12px; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
-.tw-name b { display: block; font-weight: 700; }
-.tw-b.on .tw-name { opacity: 1; transition-delay: 180ms; }
+.tw-field { position: absolute; left: 0; right: 0; bottom: 0; top: clamp(150px, 21vh, 210px); z-index: 1; overflow: hidden; }
+.tw-sticky.is-wall.can-pan .tw-field { cursor: grab; touch-action: none; }
+.tw-sticky.is-drag .tw-field { cursor: grabbing; }
+.tw-b { position: absolute; left: 0; top: 0; user-select: none; -webkit-user-select: none; }
+.tw-ph { position: absolute; inset: 0; border-radius: 22%; overflow: hidden; background: #2a2a26; transition: translate 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease; }
+.tw-ph > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the studio's logo, on the photo */
+.tw-logo { position: absolute; left: 6%; top: 6%; height: 19%; min-width: 19%; max-width: 52%; padding: 0 5%; border-radius: 99px; background: rgba(11, 11, 10, 0.86); display: grid; place-items: center; opacity: 0; transition: opacity 300ms ease; }
+.tw-logo img { max-height: 58%; max-width: 100%; width: auto; display: block; }
+.tw-logo b { font: 700 10px/1 var(--font); letter-spacing: 0.02em; color: #fff; white-space: nowrap; }
+.tw-name { position: absolute; left: 0; right: 0; top: calc(100% + 8px); text-align: left; font: 400 12px/1.3 var(--font); color: rgba(255, 255, 255, 0.66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 300ms ease; }
+.tw-name b { display: block; font-weight: 700; font-size: 14px; color: #fff; }
+.tw-sticky.is-wall .tw-logo, .tw-sticky.is-wall .tw-name { opacity: 1; }
+.tw-sticky.is-wall:not(.is-drag) .tw-b:hover .tw-ph { translate: 0 -6px; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55); }
 
-@media (max-width: 860px) { .tw-head { left: 20px; top: 76px; } .tw-hint { left: 20px; right: auto; top: auto; bottom: 14px; } .tw-field { top: 150px; bottom: 44px; } }
-@media (prefers-reduced-motion: reduce) { .tw-in, .tw-name, .tw-hint { transition: none; } }
+@media (max-width: 860px) { .tw-head { left: 20px; right: 20px; top: 76px; } .tw-filter { border-radius: 18px; } .tw-filter button { padding: 8px 11px; font-size: 12px; } .tw-field { top: 210px; } }
+@media (prefers-reduced-motion: reduce) { .tw-ph, .tw-name, .tw-logo, .tw-filter, .tw-hint { transition: none; } }

@@ -22,7 +22,9 @@
     document.querySelectorAll("main > section, main > div, #site-footer").forEach(f => {
       const h = f.offsetHeight; if (h < 2) return;
       const top = Math.round(f.getBoundingClientRect().top + scrollY);
-      out.push({ top: Math.min(top, M), end: Math.min(M, Math.max(top, Math.round(top + h - vh))) });
+      let end = Math.max(top, Math.round(top + h - vh));
+      if (typeof f.__foldEnd === "function") end = Math.max(top, Math.min(end, f.__foldEnd()));   // a fold may end before its box does (its pinned stage must not slide away)
+      out.push({ top: Math.min(top, M), end: Math.min(M, end) });
     });
     out.sort((a, b) => a.top - b.top);
     if (out.length) out[out.length - 1].end = M;                             // the last fold runs to the bottom of the page

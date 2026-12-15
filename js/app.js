@@ -1244,7 +1244,7 @@
   let ticking = false;
   function onScroll() {
     const vh = innerHeight;
-    if (page === "home" && hdr && !heroEl) { const st = document.getElementById("statement"); const op = document.getElementById("opener"); hdr.classList.toggle("hide", innerWidth > 860 && !!op && !op.classList.contains("strip")); }   /* home: no header until the statement fold has passed */
+    if (page === "home" && hdr && !heroEl) { const st = document.getElementById("statement"); const top = innerWidth > 860 && (!st || st.getBoundingClientRect().top > vh * 0.5); hdr.classList.toggle("hide", top); document.documentElement.classList.toggle("sf-top", top); }   /* home: no header until the statement fold has passed */
     if (page === "home" && hdr && heroEl) hdr.classList.toggle("hide", innerWidth > 860 && scrollY < (document.getElementById("intro") && !reduce ? document.getElementById("intro").offsetHeight - vh : heroEl.offsetHeight * 0.55) * 0.97);
     /* stacked cards: read every position first, then write, so the browser lays the page out once per frame instead of once per card.
        The card under the next one dims through a black sheet whose opacity changes (cheap on the GPU), not a brightness filter (a full re-render per card per frame) */
