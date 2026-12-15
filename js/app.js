@@ -110,13 +110,12 @@
   document.body.insertAdjacentHTML("afterbegin", `
     <a class="skip" href="#main">Skip to content</a>
     <header class="header ${page === "home" ? "hide" : ""}" id="hdr"><div class="bar">
-      <a class="brand" href="index.html" aria-label="Studiofy home"><img src="assets/logo-word-white.png?v=3" alt="Studiofy" width="75" height="20"></a>
-      <nav class="nav" aria-label="Main">${links.map(l => `<a href="${l[0]}"${cur(l[2])}>${l[1]}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Main"><a href="index.html"${cur("home")}>Home</a>${links.map(l => `<a href="${l[0]}"${cur(l[2])}>${l[1]}</a>`).join("")}</nav>
       <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mmenu">Menu</button>
     </div></header>
     <div class="mobile-menu" id="mmenu" aria-hidden="true">
       <nav aria-label="Mobile">${links.map(l => `<a class="big" href="${l[0]}"${cur(l[2])}>${l[1]}</a>`).join("")}</nav>
-      <p class="small">Studiofy · Deloitte India design studio</p>
+      <p class="small">Experience Design · Deloitte India</p>
     </div>`);
   const mm = $("#mmenu"), mb = $("#menuBtn");
   mb.addEventListener("click", () => { const o = !mm.classList.contains("open"); mm.classList.toggle("open", o); mb.setAttribute("aria-expanded", o); mb.textContent = o ? "Close" : "Menu"; mm.setAttribute("aria-hidden", !o); document.body.classList.toggle("lock", o); });
@@ -173,11 +172,11 @@
   if (slot) slot.outerHTML = `
     <footer class="footer">
       <div class="footer-panel">
-        <div class="stack" style="--gap:1.6rem"><img src="assets/logo-word-black.png?v=3" alt="Studiofy"><p class="fine">The design studio inside Deloitte India. 240 designers, doing it every day.</p></div>
+        <div class="stack" style="--gap:1.6rem"><span class="foot-word">Experience Design</span><p class="fine">The design studio inside Deloitte India. 240 designers, doing it every day.</p></div>
         <nav aria-label="Footer">${links.map(l => `<a href="${l[0]}">${l[1]}.</a>`).join("")}</nav>
         <div class="stack"><p class="h-sm">Write to the studio.</p><a class="link-arrow" href="mailto:studiofy@deloitte.com"><span class="di" data-ico="mail"></span>studiofy@deloitte.com</a><p class="fine" style="margin-top:2rem">This is a showcase. There is no form, just people.</p></div>
       </div>
-      <div class="footer-bottom"><span>© Studiofy · Deloitte India. Draft.</span><span>Studiofy is a studio inside Deloitte India.</span></div>
+      <div class="footer-bottom"><span>© Experience Design · Deloitte India. Draft.</span><span>Studiofy is a studio inside Deloitte India.</span></div>
     </footer>`;
 
   /* studio-road rail (Route 66 pattern) */
@@ -1241,7 +1240,7 @@
   let ticking = false;
   function onScroll() {
     const vh = innerHeight;
-    if (page === "home" && hdr && !heroEl) { const st = document.getElementById("statement"); hdr.classList.toggle("hide", innerWidth > 860 && (!st || st.getBoundingClientRect().bottom > 60)); }   /* home: no header until the statement fold has passed */
+    if (page === "home" && hdr && !heroEl) { const st = document.getElementById("statement"); const op = document.getElementById("opener"); hdr.classList.toggle("hide", innerWidth > 860 && !!op && !op.classList.contains("strip")); }   /* home: no header until the statement fold has passed */
     if (page === "home" && hdr && heroEl) hdr.classList.toggle("hide", innerWidth > 860 && scrollY < (document.getElementById("intro") && !reduce ? document.getElementById("intro").offsetHeight - vh : heroEl.offsetHeight * 0.55) * 0.97);
     /* stacked cards: read every position first, then write, so the browser lays the page out once per frame instead of once per card.
        The card under the next one dims through a black sheet whose opacity changes (cheap on the GPU), not a brightness filter (a full re-render per card per frame) */

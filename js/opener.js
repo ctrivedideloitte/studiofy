@@ -64,6 +64,7 @@
     track.style.visibility = "visible";
     track.querySelectorAll(".op-in").forEach(n => n.classList.add("on"));
     word.remove();
+    dispatchEvent(new Event("scroll"));                                  // the menu may come in now
   }
 
   /* scroll: middle <-> top bar; hands over to the main header */

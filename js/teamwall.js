@@ -1,18 +1,17 @@
-/* The team (home). One bubble per designer, 256 of them, over a scatter of faint stars.
-   Two states, one fold step apart (js/folds.js moves between them in one gesture):
-     1. the sign: the bubbles stand in the shape of "250", seen from far away;
-     2. the wall: the camera pushes into the number and the bubbles rearrange into a loose, scattered wall that runs on forever
-        in all four directions. Drag it any way (or move the pointer towards an edge) and it slides; left alone it drifts slowly.
-   Hover a bubble (tap on touch, or tab to it) in the sign or on the wall and it flips from the illustration to the real photo.
-   While someone is open the wall holds still. Going back up runs the zoom backwards.
-   People come from SF.team when it exists: [{ name, role, illo, photo }]. Until then: stand-in illustrations (assets/team/illo-NN.svg),
-   stand-in photos (assets/people/leader-N.jpg) and [bracketed] names. */
+/* The team (home). One tile per designer, 256 of them: rounded squares with the person's photo.
+   Two states, one scroll apart:
+     1. the sign: the tiles stand in the shape of "250", seen from far away;
+     2. the wall: the camera pushes in and the tiles settle into one bento grid that fits the screen (a few people get a double tile). No endless scroll.
+   Hover a tile (tap on touch, or tab to it), in the sign or on the wall: it grows and flips to its studio's logo, with the name underneath.
+   People come from SF.team when it exists: [{ name, role, studio, photo }]. Until then: stand-in photos (assets/people/leader-N.jpg)
+   and [bracketed] names, shared out over the studios by headcount. Studio logos: assets/studio-logos (Kolkata has none yet, so it shows its name). */
 (function () {
   const host = document.getElementById("teamWall");
   if (!host) return;
   const sec = host.closest(".tw-sec");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarse = matchMedia("(hover: none)").matches;
+  const LOGO = { mumbai: "khopchaa", pune: "wada", gurugram: "chaupaal", bengaluru: "namma-studio", hyderabad: "m", chennai: "madras-studio" };
 
   /* the number, cell by cell: 11 columns x 10 rows per digit, strokes four cells thick (2 = 82 cells, 5 = 82, 0 = 92: 256 in all) */
   const ROWS = 10, COLS = 11, GAP = 3;
@@ -29,175 +28,123 @@
       cols.forEach(c => cells.push([ox + c, r]));
     }
   });
-  const GRID_W = COLS * 3 + GAP * 2, N = cells.length;
+  const GRID_W = COLS * 3 + GAP * 2, N = cells.length, BIG = 10;
 
+  /* people, shared out over the studios in proportion to headcount */
+  const ST = (window.SF && SF.studios) ? SF.studios.map(s => ({ slug: s.slug, name: s.name, count: s.count || 1 })) : [{ slug: "", name: "Studio", count: 1 }];
+  const total = ST.reduce((a, s) => a + s.count, 0);
+  const studioOf = []; let left = N;
+  ST.forEach((s, k) => { const n = k === ST.length - 1 ? left : Math.round((s.count / total) * N); left -= n; for (let j = 0; j < n; j++) studioOf.push(s); });
+  for (let i = studioOf.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [studioOf[i], studioOf[j]] = [studioOf[j], studioOf[i]]; }
   const people = (window.SF && Array.isArray(SF.team) && SF.team.length) ? SF.team.slice(0, N) : [];
-  for (let i = people.length; i < N; i++) people.push({ name: "[Name]", role: "[Role]" });
+  for (let i = people.length; i < N; i++) people.push({ name: "[Name]", role: "[Role]", studio: studioOf[i].name });
   people.forEach((p, i) => {
-    p.illo = p.illo || `assets/team/illo-${String((i * 7) % 24 + 1).padStart(2, "0")}.svg`;
-    p.photo = p.photo || `assets/people/leader-${(i % 8) + 1}.jpg`;
+    p.photo = p.photo || `assets/people/leader-${(i * 5) % 8 + 1}.jpg`;
+    p.st = ST.find(s => s.name === p.studio) || ST[0];
   });
 
   host.innerHTML = `
-    <canvas class="tw-stars" aria-hidden="true"></canvas>
     <div class="tw-head"><h2 class="tw-title">250+ designers<span class="tw-dot">.</span></h2></div>
     <div class="tw-field" role="list" aria-label="Everyone on the team"></div>
-    <p class="tw-hint" aria-hidden="true"><span class="h-sign">${coarse ? "Tap" : "Hover"} anyone to meet them.</span><span class="h-wall">Drag the wall any way. ${coarse ? "Tap" : "Hover"} anyone to meet them.</span></p>`;
-  const field = host.querySelector(".tw-field"), cv = host.querySelector(".tw-stars"), ctx = cv.getContext("2d");
+    <p class="tw-hint" aria-hidden="true">${coarse ? "Tap" : "Hover"} anyone to meet them.</p>`;
+  const field = host.querySelector(".tw-field");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  /* the wall: a 16 x 16 grid, every seat nudged off its spot and given its own size, so it reads as a scatter, not a grid */
-  const WC = 16, WR = Math.ceil(N / WC);
-  const order = people.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   const B = people.map((p, i) => {
     const el = document.createElement("div");
     el.className = "tw-b"; el.setAttribute("role", "listitem"); el.tabIndex = 0;
-    el.setAttribute("aria-label", `${p.name}, ${p.role}`);
-    el.innerHTML = `<div class="tw-in"><img class="tw-f" src="${p.illo}" alt="" width="200" height="200" decoding="async"><img class="tw-k" alt="" width="200" height="200" decoding="async"></div><span class="tw-name"><b>${p.name}</b>${p.role}</span>`;
+    el.setAttribute("aria-label", `${p.name}, ${p.role}, ${p.st.name} studio`);
+    const logo = LOGO[p.st.slug];
+    el.innerHTML = `<div class="tw-in"><img class="tw-f" src="${p.photo}" alt="" width="200" height="200" decoding="async"><div class="tw-k">${logo ? `<img src="assets/studio-logos/${logo}.png" alt="">` : `<b>${esc(p.st.name)}</b>`}</div></div><span class="tw-name"><b>${esc(p.name)}</b>${esc(p.role)} · ${esc(p.st.name)}</span>`;
     field.append(el);
-    const seat = order[i];
-    return { el, p, cell: cells[i], w: [(seat % WC) + 0.5 + (Math.random() - 0.5) * 0.62, Math.floor(seat / WC) + 0.5 + (Math.random() - 0.5) * 0.62], ws: 0.58 + Math.random() * 0.42, x: 0, y: 0, s: 1, ld: false };
+    return { el, p, cell: cells[i], big: i < BIG, gx: 0, gy: 0, base: 40, x: 0, y: 0, s: 1 };
   });
-  const STARS = Array.from({ length: reduce ? 0 : 420 }, () => ({ x: Math.random(), y: Math.random(), a: 0.12 + Math.random() * 0.4, r: 0.5 + Math.random() * 1.1, k: 0.25 + Math.random() * 0.35 }));
+  /* who stands where in the number is shuffled, so the double tiles are not all in the "2" */
+  for (let i = B.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = B[i].cell; B[i].cell = B[j].cell; B[j].cell = t; }
 
-  /* sizes, recomputed on resize */
-  let W = 0, H = 0, pitch = 0, gx = 0, gy = 0, big = 0, cell = 0, WW = 0, WH = 0, dpr = 1, oy = 0;
+  /* sizes, recomputed on resize: the number, and a bento grid that fits the screen */
+  let W = 0, H = 0, pitch = 0, nx0 = 0, ny0 = 0;
   function measure() {
-    const r = field.getBoundingClientRect(), sr = host.getBoundingClientRect();
-    W = r.width; H = r.height; oy = r.top - sr.top;
-    pitch = Math.min((W * 0.9) / GRID_W, (H * 0.6) / ROWS);
-    gx = (W - pitch * GRID_W) / 2 + pitch / 2;
-    gy = (H - pitch * ROWS) / 2 + pitch / 2 + H * 0.07;                     // a little below centre, clear of the title
-    big = Math.max(64, Math.min(104, W / 14));                               // the biggest bubble on the wall
-    cell = big * 1.5; WW = WC * cell; WH = WR * cell;                        // the wall is wider and taller than the screen, then it repeats
-    B.forEach(b => { b.el.style.width = b.el.style.height = big + "px"; b.el.style.marginLeft = b.el.style.marginTop = -big / 2 + "px"; });
-    dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = sr.width * dpr; cv.height = sr.height * dpr;
-    cv.style.width = sr.width + "px"; cv.style.height = sr.height + "px";
+    const r = field.getBoundingClientRect();
+    W = r.width; H = r.height;
+    pitch = Math.min((W * 0.9) / GRID_W, (H * 0.7) / ROWS);
+    nx0 = (W - pitch * GRID_W) / 2 + pitch / 2; ny0 = (H - pitch * ROWS) / 2 + pitch / 2;
+    /* the largest square cell for which the grid still holds everyone (a double tile takes four cells) */
+    const need = N + BIG * 3, aw = W * 0.955, ah = H * 0.94;
+    let s = 140, C = 1, R = 1;
+    for (; s > 12; s -= 0.5) { C = Math.floor(aw / s); R = Math.floor(ah / s); if (C * R >= need + 2 && C >= 4 && R >= 4) break; }
+    const gap = Math.max(3, s * 0.1), ox = (W - C * s) / 2, oy = (H - R * s) / 2;
+    const used = Array.from({ length: R }, () => new Array(C).fill(false));
+    /* double tiles first, spread over the grid on a coarse lattice so they never touch */
+    const bigs = B.filter(b => b.big);
+    const slots = [];
+    for (let y = 0; y + 1 < R; y += 3) for (let x = (y / 3) % 2 ? 2 : 0; x + 1 < C; x += 4) slots.push([x, y]);
+    slots.sort((a, b) => ((a[0] * 7 + a[1] * 13) % 11) - ((b[0] * 7 + b[1] * 13) % 11));
+    bigs.forEach((b, k) => {
+      const q = slots[k % slots.length] || [0, 0];
+      b.base = 2 * s - gap; b.gx = ox + (q[0] + 1) * s; b.gy = oy + (q[1] + 1) * s;
+      used[q[1]][q[0]] = used[q[1]][q[0] + 1] = used[q[1] + 1][q[0]] = used[q[1] + 1][q[0] + 1] = true;
+    });
+    const free = [];
+    for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if (!used[y][x]) free.push([x, y]);
+    B.filter(b => !b.big).forEach((b, k) => { const q = free[k] || free[free.length - 1]; b.base = s - gap; b.gx = ox + (q[0] + 0.5) * s; b.gy = oy + (q[1] + 0.5) * s; });
+    B.forEach(b => { b.el.style.width = b.el.style.height = b.base + "px"; b.el.style.marginLeft = b.el.style.marginTop = -b.base / 2 + "px"; });
   }
 
   /* where we are: m 0 = the sign, 1 = the wall */
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-  let m = 0, visible = false;
+  let m = -1, visible = false, held = null, raf = 0;
   function readScroll() {
     const r = sec.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
-    const prog = clamp(-r.top / span);
     visible = r.bottom > 0 && r.top < innerHeight;
     host.classList.toggle("is-live", visible);
-    m = ss(0.04, 0.96, prog);
+    const nm = ss(0.04, 0.96, clamp(-r.top / span));
+    if (nm === m) return false;
+    m = nm;
     const moving = m >= 0.02 && m <= 0.98;
     host.classList.toggle("is-sign", m < 0.02);
     host.classList.toggle("is-wall", m > 0.98);
     host.classList.toggle("is-moving", moving);
-    if (moving) closeAll();
+    if (moving && held) close(held);
+    return true;
   }
-
-  /* the pan: drag with a little throw at the end, a slow drift when left alone, and a push towards whichever edge the pointer is near */
-  let px = 0, py = 0, vx = 0, vy = 0, drag = null, dragged = false, ptr = null, held = null;
-  const DRIFT = [-9, -5];                                                    // px a second, up and to the left
-  const wrap = (v, size) => ((v % size) + size) % size;
-  field.addEventListener("pointerdown", e => {
-    if (!host.classList.contains("is-wall") || e.button !== 0) return;
-    drag = { x: e.clientX, y: e.clientY, px, py, t: performance.now(), hx: [] }; dragged = false;
-  });
-  addEventListener("pointermove", e => {
-    ptr = { x: e.clientX, y: e.clientY };
-    if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!dragged && Math.hypot(dx, dy) > 6) { dragged = true; host.classList.add("is-drag"); closeAll(); try { field.setPointerCapture(e.pointerId); } catch (_) {} }
-    if (!dragged) return;
-    px = drag.px + dx; py = drag.py + dy;
-    drag.hx.push([performance.now(), px, py]); if (drag.hx.length > 6) drag.hx.shift();
-    kick();
-  });
-  addEventListener("pointerup", () => {
-    if (!drag) return;
-    if (dragged && drag.hx.length > 1) {                                     // the throw carries on at the speed the finger left with
-      const a = drag.hx[0], z = drag.hx[drag.hx.length - 1], dt = Math.max(16, z[0] - a[0]) / 1000;
-      vx = (z[1] - a[1]) / dt; vy = (z[2] - a[2]) / dt;
-    }
-    drag = null; host.classList.remove("is-drag");
-    setTimeout(() => (dragged = false), 0);
-  });
-  document.addEventListener("mouseleave", () => (ptr = null));
-
-  let last = 0, raf = 0;
-  function frame(t) {
+  function paint() {
     raf = 0;
-    const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
-    if (m > 0.98 && !drag && !held && !reduce) {
-      vx *= Math.exp(-dt * 2.4); vy *= Math.exp(-dt * 2.4);                 // the throw dies away
-      let ex = 0, ey = 0;
-      if (ptr && !coarse) {                                                  // near an edge: slide that way, faster the closer you are
-        const r = field.getBoundingClientRect(), band = Math.min(W, H) * 0.16;
-        const lx = ptr.x - r.left, ly = ptr.y - r.top;
-        if (lx >= 0 && lx <= W && ly >= 0 && ly <= H) {
-          if (lx < band) ex = (1 - lx / band) * 260; else if (lx > W - band) ex = -(1 - (W - lx) / band) * 260;
-          if (ly < band) ey = (1 - ly / band) * 260; else if (ly > H - band) ey = -(1 - (H - ly) / band) * 260;
-        }
-      }
-      px += (DRIFT[0] + vx + ex) * dt; py += (DRIFT[1] + vy + ey) * dt;
-    }
-
-    const zoom = 1 + 2.4 * ss(0, 0.6, m), morph = ss(0.25, 1, m);
-    const tiny = (pitch * 0.86) / big;
+    const zoom = 1 + 2.2 * ss(0, 0.6, m), morph = ss(0.25, 1, m);
     for (const b of B) {
       if (b === held) continue;
-      const nx = W / 2 + (gx + b.cell[0] * pitch - W / 2) * zoom, ny = H / 2 + (gy + b.cell[1] * pitch - H / 2) * zoom;
-      // the wall seat, repeated forever: take the copy nearest the middle of the screen
-      const wx = wrap(b.w[0] * cell + px - W / 2 + WW / 2, WW) - WW / 2 + W / 2;
-      const wy = wrap(b.w[1] * cell + py - H / 2 + WH / 2, WH) - WH / 2 + H / 2;
-      const k = clamp(morph * 1.3 - Math.hypot(wx - W / 2, wy - H / 2) / Math.hypot(W, H) * 0.3);   // the middle lands first
-      b.x = nx + (wx - nx) * k; b.y = ny + (wy - ny) * k;
-      b.s = tiny * zoom + (b.ws - tiny * zoom) * k;
+      const nx = W / 2 + (nx0 + b.cell[0] * pitch - W / 2) * zoom, ny = H / 2 + (ny0 + b.cell[1] * pitch - H / 2) * zoom;
+      const k = clamp(morph * 1.3 - Math.hypot(b.gx - W / 2, b.gy - H / 2) / Math.hypot(W, H) * 0.3);   // the middle lands first
+      const tiny = (pitch * 0.86) / b.base * zoom;
+      b.x = nx + (b.gx - nx) * k; b.y = ny + (b.gy - ny) * k; b.s = tiny + (1 - tiny) * k;
       b.el.style.transform = `translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0) scale(${b.s.toFixed(3)})`;
     }
-
-    /* the stars: a faint scatter, behind everyone, sliding slower than the wall so there is a sense of depth */
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    if (STARS.length) {
-      const al = 0.35 + 0.65 * ss(0.1, 0.8, m), push = 1 + 0.8 * ss(0, 0.6, m) * (1 - morph * 0.6);
-      ctx.fillStyle = "#fff";
-      for (const s of STARS) {
-        let x = wrap(s.x * W + px * s.k, W), y = wrap(s.y * H + py * s.k, H);
-        x = W / 2 + (x - W / 2) * push; y = H / 2 + (y - H / 2) * push;
-        ctx.globalAlpha = s.a * al;
-        ctx.beginPath(); ctx.arc(x, y + oy, s.r, 0, 6.283); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
-    if (visible && !reduce) raf = requestAnimationFrame(frame);
   }
-  const kick = () => { if (!raf && visible) { last = 0; raf = requestAnimationFrame(frame); } };
+  const kick = () => { if (!raf && visible) raf = requestAnimationFrame(paint); };
 
-  /* meet someone: the bubble stops, comes to the front, grows and flips to the photo */
+  /* meet someone: the tile comes to the front, grows and flips to the studio's logo */
   function open(b) {
-    if (host.classList.contains("is-moving") || drag) return;
-    if (!b.ld) { b.el.querySelector(".tw-k").src = b.p.photo; b.ld = true; }
+    if (host.classList.contains("is-moving")) return;
     if (held && held !== b) close(held);
     held = b;
-    const s = Math.max(0.2, b.s);
-    b.el.style.setProperty("--bs", Math.max(1.5, 1.7 / s).toFixed(3));        // grows to a readable size, whatever size it started at
-    b.el.style.setProperty("--is", (1 / s).toFixed(3));
+    const px = b.base * b.s, want = Math.max(132, Math.min(190, W * 0.11));
+    b.el.style.setProperty("--bs", Math.max(1.12, want / px).toFixed(3));     // grows to a readable size, whatever size it started at
+    const bs = Math.max(1.12, want / px);
+    b.el.style.setProperty("--is", (1 / Math.max(0.05, b.s)).toFixed(3));
+    b.el.style.setProperty("--dy", (b.base * bs / 2 + 8 / Math.max(0.05, b.s)).toFixed(1) + "px");
     b.el.classList.add("on");
-    kick();
   }
-  function close(b) { b.el.classList.remove("on"); if (held === b) held = null; kick(); }
-  function closeAll() { if (held) close(held); }
+  function close(b) { b.el.classList.remove("on"); if (held === b) held = null; }
   B.forEach(b => {
-    if (!coarse) {
-      b.el.addEventListener("pointerenter", () => open(b));
-      b.el.addEventListener("pointerleave", () => close(b));
-    }
-    b.el.addEventListener("click", e => { if (dragged) { e.preventDefault(); return; } (b.el.classList.contains("on") ? close(b) : open(b)); });
+    if (!coarse) { b.el.addEventListener("pointerenter", () => open(b)); b.el.addEventListener("pointerleave", () => close(b)); }
+    b.el.addEventListener("click", () => (b.el.classList.contains("on") ? close(b) : open(b)));
     b.el.addEventListener("focus", () => open(b));
     b.el.addEventListener("blur", () => close(b));
   });
 
   measure(); readScroll(); kick();
-  addEventListener("resize", () => { measure(); readScroll(); kick(); }, { passive: true });
-  addEventListener("scroll", () => { readScroll(); kick(); }, { passive: true });
+  addEventListener("resize", () => { measure(); m = -1; readScroll(); kick(); }, { passive: true });
+  addEventListener("scroll", () => { const was = visible; if (readScroll() || (visible && !was)) kick(); }, { passive: true });
   window.SFTeamWall = { count: N };
 })();

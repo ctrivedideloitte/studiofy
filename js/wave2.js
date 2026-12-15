@@ -143,6 +143,8 @@
       if (Math.abs(d) < 0.4) return;   // the centre card is a link: it opens the case study in a pop-up (app.js)
       e.preventDefault(); tgt = Math.round(cur + d); kick();
     }));
+    /* folds.js drives the deck with the wheel once the fold's own scroll is done: one card at a time, first to last */
+    window.__sfFan = { sec: el.closest("section"), n, pos: () => tgt, turn(dx) { tgt = Math.max(0, Math.min(n - 1, tgt + Math.max(-1.2, Math.min(1.2, dx / 260)))); clearTimeout(snapT); snapT = setTimeout(() => { tgt = Math.round(tgt); kick(); }, 170); kick(); } };
     unit(); paint(0);
   })();
 

@@ -1,0 +1,42 @@
+/* 15 Dec pass: services bento, always-open menu without the logo, sound toggle top right, footer and Summit type. */
+
+/* services overview: one bento grid of the eight services */
+.svc-bento { position: relative; height: 100vh; height: 100svh; padding: 96px 2.986vw 28px; display: flex; }
+.sb-grid { flex: 1; display: grid; gap: 12px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); grid-template-areas: "a a b b" "a a c d" "e f g h"; min-height: 0; }
+.sb-tile { position: relative; overflow: hidden; border: 0; margin: 0; padding: clamp(14px, 1.6vw, 26px); border-radius: 24px; text-align: left; cursor: pointer; font: inherit; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; background: var(--surface-2, #1c1c1a); color: #fff;
+  opacity: 0; transform: translateY(46px) scale(0.94); transition: opacity 500ms ease calc(var(--k) * 70ms), transform 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--k) * 70ms), box-shadow 250ms ease; }
+.svc-bento.in .sb-tile { opacity: 1; transform: none; }
+.sb-tile.on-lime { background: var(--lime); color: var(--ink); }
+.sb-tile.on-paper { background: var(--paper, #f3f2ea); color: var(--ink); }
+.sb-tile:nth-child(1) { grid-area: a; } .sb-tile:nth-child(2) { grid-area: b; } .sb-tile:nth-child(3) { grid-area: c; } .sb-tile:nth-child(4) { grid-area: d; }
+.sb-tile:nth-child(5) { grid-area: e; } .sb-tile:nth-child(6) { grid-area: f; } .sb-tile:nth-child(7) { grid-area: g; } .sb-tile:nth-child(8) { grid-area: h; }
+.sb-tile:hover, .sb-tile:focus-visible { box-shadow: inset 0 0 0 3px var(--cyan, #33f0ff); outline: none; }
+.sb-tile:active { transform: scale(0.985); transition-delay: 0s; transition-duration: 120ms; }
+.sb-n { font: 400 clamp(1rem, 1.5vw, 1.6rem)/1 var(--font); opacity: 0.6; position: relative; z-index: 1; }
+.sb-b { position: relative; z-index: 1; display: block; }
+.sb-b b { display: block; font: 700 clamp(1.15rem, 1.9vw, 2.1rem)/1.04 var(--font); letter-spacing: -0.025em; }
+.sb-b span { display: block; margin-top: 8px; font: 400 clamp(0.8rem, 0.95vw, 1rem)/1.3 var(--font); opacity: 0.75; max-width: 34ch; }
+.sb-tile:nth-child(1) .sb-b b { font-size: clamp(1.8rem, 3.6vw, 4rem); }
+.sb-tile:nth-child(2) .sb-b b { font-size: clamp(1.4rem, 2.6vw, 2.8rem); }
+.sb-img { position: absolute; right: clamp(14px, 1.6vw, 26px); top: clamp(14px, 1.6vw, 26px); width: 44%; height: 46%; object-fit: cover; border-radius: 16px; }
+.sb-tile:nth-child(2) .sb-img { width: 34%; height: 56%; }
+@media (max-width: 860px) { .svc-bento { height: auto; padding: 40px 20px; } .sb-grid { grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-template-areas: none; grid-auto-rows: minmax(130px, auto); } .sb-tile:nth-child(n) { grid-area: auto; } .sb-tile:nth-child(1) { grid-column: 1 / -1; } .sb-img { display: none; } .sb-b span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sb-tile { transition: none; opacity: 1; transform: none; } }
+
+/* header: no logo, the menu always open, the current page marked */
+.bar .brand { display: none; }
+.bar { padding: 0 8px; }
+.bar .nav { margin-left: 0 !important; max-width: none !important; opacity: 1 !important; }
+.bar-dot { display: none !important; }
+.bar .nav a[aria-current="page"] { background: var(--lime); color: var(--ink); }
+#opener .op-home { display: none; }
+/* the showreel's own wordmark goes too */
+.reel-ui > img { display: none; }
+/* sound toggle: top right */
+@media (min-width: 861px) { .snd { left: auto !important; right: var(--gutter, 24px); } }
+
+/* footer: "Simple." in bold, like the section headings */
+.bookend .sign { font-weight: 700; }
+/* the Summit card's line: 30% smaller */
+.feature h3 { font-size: clamp(1.82rem, 4.9vw, 5.18rem); }
+.foot-word { font: 700 1.5rem/1 var(--font); letter-spacing: -0.03em; }

@@ -32,6 +32,7 @@
 
   /* two kinds of motion: the glide (inside a fold, eased towards a target like the old smooth scroll) and the jump (between folds, a fixed ease) */
   let mode = "", raf = 0, cur = 0, target = 0, last = 0, from = 0, to = 0, t0 = 0, setY = 0;
+  let blocked = false, blockedAt = 0, edgeKey = "", edgeSince = 0, edgeAcc = 0;
   function glide(now) {
     const dt = Math.max(0.001, Math.min(0.05, (now - last) / 1000 || 0.016)); last = now;
     cur += (target - cur) * (1 - Math.exp(-dt * 8.5));
@@ -43,7 +44,7 @@
     const t = Math.min(1, (now - t0) / JUMP);
     setY = Math.round(from + (to - from) * ease(t)); scrollTo(0, setY);
     if (t < 1) { raf = requestAnimationFrame(jumpStep); return; }
-    raf = 0; mode = ""; root.classList.remove("sf-folding"); dispatchEvent(new Event("sf:fold"));
+    raf = 0; mode = ""; blocked = true; blockedAt = performance.now(); edgeKey = ""; root.classList.remove("sf-folding"); dispatchEvent(new Event("sf:fold"));
   }
   function stop() { cancelAnimationFrame(raf); raf = 0; if (mode === "jump") root.classList.remove("sf-folding"); mode = ""; }
   function jump(y) {
@@ -73,26 +74,51 @@
       return;
     }
     const i = F.indexOf(f);
-    if (dir > 0 && y >= f.end - 1) { if (fresh && i + 1 < F.length) jump(F[i + 1].top); return; }     // at the end of a fold
-    if (dir < 0 && y <= f.top + 1) { if (fresh && i > 0) jump(F[i - 1].end); return; }               // at the start of a fold
+    /* the work fold: once its own scroll is done, the wheel turns the deck of case studies, card by card, before the page moves on */
+    const fan = window.__sfFan;
+    if (fan && fan.sec && Math.abs(fan.sec.getBoundingClientRect().top + scrollY - f.top) < 4 && y >= f.end - 1) {
+      if (dir > 0 && fan.pos() < fan.n - 1 - 0.02) { fan.turn(dy); edgeKey = ""; return; }
+      if (dir < 0 && fan.pos() > 0.02 && fan.pos() <= fan.n - 1 + 0.02) { fan.turn(dy); edgeKey = ""; return; }
+    }
+    const atEnd = dir > 0 && y >= f.end - 1, atStart = dir < 0 && y <= f.top + 1;
+    if (atEnd || atStart) {
+      /* at an edge. A fresh swipe crosses at once. Someone who simply keeps scrolling crosses too: after the page has rested at the
+         edge for a moment, a little more scrolling in the same direction carries it over, so nobody is ever stuck */
+      const key = i + ":" + dir, now = performance.now();
+      if (key !== edgeKey) { edgeKey = key; edgeSince = now; edgeAcc = 0; }
+      if (!fresh && now - edgeSince > 320) { edgeAcc += Math.abs(dy); if (edgeAcc > 260) fresh = true; }
+      if (!fresh) return;
+      edgeKey = "";
+      if (atEnd && i + 1 < F.length) jump(F[i + 1].top);
+      else if (atStart && i > 0) jump(F[i - 1].end);
+      return;
+    }
+    edgeKey = "";
     glideBy(dy, f.top, f.end);                                               // inside the fold: scroll as normal, up to its edges
   }
 
-  const ownsWheel = el => {
+  /* something under the pointer that can really scroll further this way (a pop-up, a list) keeps its wheel */
+  const ownsWheel = (el, dir) => {
     for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
-      const s = getComputedStyle(el);
-      if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) return true;
+      if (el.scrollHeight <= el.clientHeight + 4) continue;
+      if (!/(auto|scroll)/.test(getComputedStyle(el).overflowY)) continue;
+      if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 2 : el.scrollTop > 2) return true;
     }
     return false;
   };
-  let lastWheel = 0;
+  let lastWheel = 0, ema = 0;
   addEventListener("wheel", e => {
-    if (e.defaultPrevented || e.ctrlKey || document.body.classList.contains("lock") || Math.abs(e.deltaX) > Math.abs(e.deltaY) || ownsWheel(e.target)) return;
-    e.preventDefault(); e.stopPropagation();                                 // folds.js owns the wheel on this page (the old smooth scroll and the work fan's wheel stand aside)
-    const now = performance.now(), fresh = now - lastWheel > 180;           // a pause of 180ms starts a new gesture; a trackpad's run-on does not
-    lastWheel = now;
+    if (e.defaultPrevented || e.ctrlKey || document.body.classList.contains("lock") || Math.abs(e.deltaX) > Math.abs(e.deltaY) || ownsWheel(e.target, Math.sign(e.deltaY))) return;
+    e.preventDefault(); e.stopPropagation();                                 // folds.js owns the wheel on this page
     const dy = e.deltaMode === 1 ? e.deltaY * 34 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-    if (dy) step(dy, fresh);
+    if (!dy) return;
+    /* a new gesture: a pause of 180ms, or (on a trackpad, whose run-on never pauses) the deltas suddenly growing again */
+    const now = performance.now(), abs = Math.abs(dy);
+    const fresh = now - lastWheel > 180 || abs > ema * 1.7 + 4;
+    ema = now - lastWheel > 180 ? abs : ema * 0.7 + abs * 0.3;
+    lastWheel = now;
+    if (blocked) { if (!fresh && now - blockedAt < 450) return; blocked = false; }   // the tail of the swipe that caused a jump does nothing for a moment, then scrolling simply carries on
+    step(dy, fresh);
   }, { passive: false, capture: true });
 
   addEventListener("keydown", e => {
@@ -104,7 +130,7 @@
     if (e.key === "End") { e.preventDefault(); jump(maxY()); return; }
     if (!(e.key in map)) return;
     e.preventDefault();
-    step(map[e.key], !e.repeat);
+    blocked = false; step(map[e.key], !e.repeat);
   });
   window.SFFolds = { folds, jump };
 })();

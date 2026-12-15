@@ -16,7 +16,7 @@
     const ov = document.createElement("div"); ov.className = "zo"; ov.setAttribute("aria-hidden", "true");
     ov.innerHTML = `<svg><defs><mask id="${id}" maskUnits="userSpaceOnUse"><rect class="r" fill="#fff"/><g class="g"><text class="zw-text t" fill="#000" text-anchor="middle"></text></g></mask><mask id="${id}s" maskUnits="userSpaceOnUse"><rect class="r2" fill="#fff"/><g class="gs"><text class="zw-text ts" fill="#000" text-anchor="middle"></text></g></mask></defs><rect class="o" mask="url(#${id})" fill="#0b0b0a"/><g mask="url(#${id}s)"><g class="g2"><text class="zw-text t2" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" text-anchor="middle"></text></g></g></svg>`;
     sticky.appendChild(ov);
-    sec.style.setProperty("--zin", "170svh");
+    sec.style.setProperty("--zin", "115svh");
     const gs = ov.querySelector(".gs"), ts = ov.querySelector(".ts"), r2 = ov.querySelector(".r2"), g2 = ov.querySelector(".g2"), t2 = ov.querySelector(".t2"), svg = ov.querySelector("svg"), r = ov.querySelector(".r"), o = ov.querySelector(".o"), g = ov.querySelector(".g"), t = ov.querySelector(".t");
     t.textContent = word.toUpperCase(); t2.textContent = word.toUpperCase(); ts.textContent = word.toUpperCase();
     let W = 0, H = 0, F = [0, 0], smax = 20, fs = 300, zf = 0.5;
@@ -37,7 +37,7 @@
       F = [b.x + b.width * 0.15, b.y + b.height * 0.52];
       smax = (Math.max(W, H) * 2.1) / (fs * 0.14);
       const total = sec.offsetHeight - innerHeight;
-      zf = total > 0 ? Math.min(0.9, (H * 1.7) / total) : 0.5;
+      zf = total > 0 ? Math.min(0.9, (H * 1.15) / total) : 0.5;
       sec.dataset.zf = zf;
       paint();
     }
@@ -46,9 +46,9 @@
       const p = progress();
       if (p >= 0.999) { ov.style.visibility = "hidden"; return; }
       ov.style.visibility = "visible";
-      const enter = ease(clamp(p / 0.2)), z = ease(clamp((p - 0.28) / 0.62)), s = Math.exp(Math.log(smax) * z);
+      const enter = ease(clamp(p / 0.12)), z = ease(clamp((p - 0.2) / 0.7)), s = Math.exp(Math.log(smax) * z);
       const cx = W / 2, cy = H / 2;
-      const px = F[0] + (cx - F[0]) * z, py = F[1] + (cy - F[1]) * z + (1 - enter) * H * 0.55;
+      const px = F[0] + (cx - F[0]) * z, py = F[1] + (cy - F[1]) * z + (1 - enter) * H * 0.3;
       g.setAttribute("transform", `translate(${px.toFixed(2)} ${py.toFixed(2)}) scale(${s.toFixed(4)}) translate(${-F[0].toFixed(2)} ${-F[1].toFixed(2)})`);
       t.setAttribute("opacity", (0.15 + 0.85 * enter).toFixed(3));
       /* a thin outline keeps the word readable before the window opens. It is drawn outside the letters only (the same mask that cuts the windows hides the inner half
