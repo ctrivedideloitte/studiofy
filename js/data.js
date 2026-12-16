@@ -87,15 +87,16 @@ window.SF = (function () {
   ];
 
   /* Each case study is shown in the design system of its own project (css/case.css). `skin` picks the look; `ds` is what the "design system" section prints;
-     `problem` and `solution` are the two statements the page opens on (cut from the case's own summary line, nothing new). SAMPLE systems until each project sends its real one. */
+     `problem` and `solution` are the two statements the page opens on (cut from the case's own summary line, nothing new). SAMPLE systems until each project sends its real one.
+     `viz` draws the three numbers of the case, in order: bars are to scale (hours, weeks, counts or percent on both sides). */
   const caseSkins = {
-    "the-claim-that-settles-itself": { skin: "calm", problem: "Claims took 11 days and six phone calls.", solution: "We rebuilt the journey around the moment of loss, not the policy number.",
+    "the-claim-that-settles-itself": { viz: [["bars", 264, 48], ["bars", 6, 1], ["ring", 70]], skin: "calm", problem: "Claims took 11 days and six phone calls.", solution: "We rebuilt the journey around the moment of loss, not the policy number.",
       ds: { name: "Calm", type: ["Fraunces", "A soft serif for headings, so the worst day of the year reads gently."], colors: [["Moss", "#1F5A45"], ["Paper", "#F4EFE6"], ["Ember", "#E8743B"], ["Ink", "#17251F"]], shape: "Corners of 30. Pills for every action." } },
-    "47-screens-became-9": { skin: "grid", problem: "An onboarding flow built over ten years: 47 screens.", solution: "Same checks, a third of the questions. Nine screens.",
+    "47-screens-became-9": { viz: [["bars", 47, 9], ["bars", 520, 12], ["ring", 38]], skin: "grid", problem: "An onboarding flow built over ten years: 47 screens.", solution: "Same checks, a third of the questions. Nine screens.",
       ds: { name: "Ledger", type: ["Space Grotesk + Plex Mono", "A grotesk for the words, a mono for every number and label."], colors: [["Signal", "#4D7CFF"], ["Midnight", "#080D1C"], ["Go", "#B8FF5C"], ["Frost", "#EAF0FF"]], shape: "Corners of 3. Everything sits on a 72 grid." } },
-    "one-system-fourteen-products": { skin: "spec", problem: "Fourteen product teams, fourteen shades of blue.", solution: "One set of parts, built once in code and in Figma, used by fourteen teams.",
+    "one-system-fourteen-products": { viz: [["bars", 14, 1], ["bars", 1, 3.2, "1×", "3.2×"], ["dots", 14]], skin: "spec", problem: "Fourteen product teams, fourteen shades of blue.", solution: "One set of parts, built once in code and in Figma, used by fourteen teams.",
       ds: { name: "One", type: ["IBM Plex Sans", "One humanist sans, two weights, for fourteen products."], colors: [["Teal", "#00A7B5"], ["White", "#FFFFFF"], ["Amber", "#FFC83D"], ["Deep", "#0A2830"]], shape: "Corners of 12. Pills for tags only." } },
-    "a-form-nobody-fears": { skin: "", problem: "A 22-page form people dreaded.", solution: "A short conversation, in two languages.",
+    "a-form-nobody-fears": { viz: [["bars", 22, 1], ["bars", 41, 83], ["dots", 2]], skin: "", problem: "A 22-page form people dreaded.", solution: "A short conversation, in two languages.",
       ds: { name: "Studio", type: ["Helvetica Neue", "The studio's own type, bold and tight."], colors: [["Lime", "#C6F31E"], ["Ink", "#0B0B0A"], ["Cyan", "#33F0FF"], ["Paper", "#F3F2EA"]], shape: "Corners of 20. Pills for actions." } }
   };
   cases.forEach(c => Object.assign(c, caseSkins[c.slug] || {}));
@@ -147,7 +148,11 @@ window.SF = (function () {
     ["Prove", "Measure what changed and write it down, so the next project starts from here."]
   ];
 
-  const stats = [["240", "designers"], ["7", "studios, one team"], ["1,000+", "projects shipped"], ["120", "industries served"], ["150+", "design systems built"], ["12,000", "hours of research with real users"], ["62%", "of clients come back for the next phase"], ["9", "disciplines under one roof"]];
+  /* The numbers the site tells, in ONE place: the home page ("The studio, counted") and About ("at a glance") both read from here, so they cannot drift apart.
+     Sources (content prototype, 16 Dec 2026): designers from the USI Design 2025 deck (it says 247+; the site rounds to the 250+ used on the home page);
+     engagements and brands from the "Twelve years of the studio" page; proposals and industries from DDHub Client Proposals, 15 Dec 2026; cities and 2013 from the Studio deck. */
+  const stats = [["250+", "designers"], ["268", "client proposals"], ["200+", "active engagements"], ["100+", "brands served"], ["14", "industries"], ["7", "studios, one team"], ["7", "cities"], ["6", "design skills"]];
+  const glance = [["250+", "designers", "lime"], ["200+", "active engagements", "cyan"], ["100+", "brands served", "ink"], ["268", "client proposals, tagged across six sectors", "line"], ["14", "industries", "cyan"], ["7", "cities", "lime"], ["7", "studios, seven identities", "line"], ["2013", "the year we started", "paper"]];
 
   // The six pillars (from the pillars board, Dec 2026): [name, the business concern it answers, what it does for the business]
   const pillars = [
@@ -176,5 +181,5 @@ window.SF = (function () {
     { name: "Sameer Khanna", role: "Creative Director", studio: "gurugram" },
     { name: "Nikhil Desai", role: "Creative Director", studio: "mumbai" }
   ];
-  return { pillars, logos, leaders, useCaseImages, disciplines, studios, cases, posts, capabilities, capSpecs, voices, moves, stats, summit, recognition };
+  return { glance, pillars, logos, leaders, useCaseImages, disciplines, studios, cases, posts, capabilities, capSpecs, voices, moves, stats, summit, recognition };
 })();

@@ -104,7 +104,7 @@
   const studioHref = s => `about.html#studio-${s.slug}`;   // the separate studio pages are gone: each studio now has its place in About
 
   /* ---------- chrome ---------- */
-  const links = [["work.html", "Work", "work"], ["how-we-work.html", "How we work", "how"], ["service-catalogue.html", "Service catalogue", "service"], ["news.html", "News & events", "news"], ["about.html", "About", "about"]];
+  const links = [["work.html", "Work", "work"], ["how-we-work.html", "How we work", "how"], ["service-catalogue.html", "Service catalogue", "service"], ["skills.html", "Skills catalogue", "skills"], ["news.html", "News & events", "news"], ["about.html", "About", "about"]];
   const navKey = { case: "work", event: "news", article: "news" }[page] || page;
   const cur = k => (k === navKey ? ' aria-current="page"' : "");
   document.body.insertAdjacentHTML("afterbegin", `
@@ -172,7 +172,7 @@
   if (slot) slot.outerHTML = `
     <footer class="footer">
       <div class="footer-panel">
-        <div class="stack" style="--gap:1.6rem"><span class="foot-word">Experience Design</span><p class="fine">The design studio inside Deloitte India. 240 designers, doing it every day.</p></div>
+        <div class="stack" style="--gap:1.6rem"><span class="foot-word">Experience Design</span><p class="fine">The design studio inside Deloitte India. 250+ designers, doing it every day.</p></div>
         <nav aria-label="Footer">${links.map(l => `<a href="${l[0]}">${l[1]}.</a>`).join("")}</nav>
         
       </div>
@@ -1105,14 +1105,19 @@
     document.title = `${c.title} — Experience Design`;
     document.documentElement.dataset.cs = c.skin || "site";
     const n2 = i => String(i).padStart(2, "0"), roles = String(c.team || "").split(",").map(r => r.trim()).filter(Boolean);
+    /* the numbers, drawn. ["bars", before, after] two bars to scale; ["ring", percent]; ["dots", count] */
+    const viz = (v, n) => !v ? "" : v[0] === "bars" ? `<div class="cx-viz bars" aria-hidden="true"><i style="--w:${(v[1] / Math.max(v[1], v[2]) * 100).toFixed(1)}%"><em>${esc(v[3] || n[0])}</em></i><i class="b" style="--w:${Math.max(2.5, v[2] / Math.max(v[1], v[2]) * 100).toFixed(1)}%"><em>${esc(v[4] || n[1] || n[0])}</em></i></div>`
+      : v[0] === "ring" ? `<div class="cx-viz ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" pathLength="100"/><circle class="v" cx="60" cy="60" r="50" pathLength="100" style="--v:${v[1]}"/></svg></div>`
+      : `<div class="cx-viz dots" aria-hidden="true">${Array.from({ length: v[1] }, (_, k) => `<i style="--k:${k}"></i>`).join("")}</div>`;
     const sec = (n, name, body, wide) => `<section class="cx-sec${wide ? " wide" : ""}"><div class="cx-wrap"><div data-reveal><span class="cx-lab"><b>${n2(n)}</b>${name}</span></div><div>${body}</div></div></section>`;
-    el.innerHTML = `<article class="cx">
+    el.innerHTML = `<div class="cx-bar" aria-hidden="true"><i></i></div><div class="cx-chap" aria-hidden="true"></div><article class="cx">
     <header class="cx-hero"><div class="cx-wrap">
       <div><p class="crumbs"><a href="work.html">Work</a> ${I.arrow} <span>${esc(c.industry)}</span></p><span class="cx-lab" data-reveal><b>Case study</b>${esc(c.industry)} · ${esc(s.name)}</span>
         <h1 data-reveal>${esc(c.title)}</h1><p class="cx-line" data-reveal style="--d:1">${esc(c.line)}</p></div>
       <figure class="cx-pic" data-reveal style="--d:1"><img src="assets/cases/${c.slug}.jpg" alt="" decoding="async"></figure>
     </div>
-    <div class="cx-wrap"><dl class="cx-facts" data-reveal><div><dt>Client</dt><dd>${esc(c.client)}</dd></div><div><dt>Industry</dt><dd>${esc(c.industry)}</dd></div><div><dt>Studio</dt><dd>${esc(s.name)}</dd></div><div><dt>Duration</dt><dd>${c.weeks} weeks</dd></div><div><dt>Capabilities</dt><dd>${esc((c.caps || []).join(", "))}</dd></div></dl></div></header>
+    <div class="cx-wrap"><dl class="cx-facts" data-reveal><div><dt>Client</dt><dd>${esc(c.client)}</dd></div><div><dt>Industry</dt><dd>${esc(c.industry)}</dd></div><div><dt>Studio</dt><dd>${esc(s.name)}</dd></div><div><dt>Duration</dt><dd>${c.weeks} weeks</dd></div><div><dt>Capabilities</dt><dd>${esc((c.caps || []).join(", "))}</dd></div></dl>
+      <ul class="cx-top" aria-label="Results">${c.numbers.map((n, i) => `<li data-reveal style="--d:${i}"><strong>${esc(n[1] || n[0])}</strong><span>${esc(n[2])}${n[1] ? `, from ${esc(n[0])}` : ""}</span></li>`).join("")}</ul></div></header>
     ${sec(1, "The problem", `<p class="cx-big" data-reveal>${esc(c.problem || c.brief)}</p><p class="cx-ask" data-reveal style="--d:1"><b>The brief.</b> ${esc(c.brief)}</p>`)}
     ${sec(2, "What we found", `<p class="cx-big" data-reveal>${esc(c.found)}</p>`)}
     ${sec(3, "The solution", `<p class="cx-big" data-reveal>${esc(c.solution || "")}</p><ol class="cx-sol">${c.made.map((m, i) => `<li data-reveal style="--d:${i}"><i>${n2(i + 1)}</i><h3>${esc(m[0])}</h3><p>${esc(m[1])}</p></li>`).join("")}</ol>`, true)}
@@ -1122,11 +1127,15 @@
         <div data-reveal style="--d:1"><span class="cx-lab">Type</span><p class="cx-aa">Aa</p><p class="cx-type"><b>${esc(ds.type[0])}.</b> ${esc(ds.type[1])}</p></div>
         <div data-reveal style="--d:2"><span class="cx-lab">Shape</span><div class="cx-ui"><span class="cx-btn">Continue</span><span class="cx-btn g">Back</span><span class="cx-chip">${esc(c.industry)}</span><span class="cx-field">A field, at rest</span></div><p class="cx-type">${esc(ds.shape)}</p></div>
       </div>`, true) : ""}
-    ${sec(ds.colors ? 6 : 5, "What changed", `<div class="cx-nums">${c.numbers.map((n, i) => `<div class="cx-num" data-reveal style="--d:${i}"><span class="cx-lab">${esc(n[2])}</span><div>${n[1] ? `<s>${esc(n[0])}</s><strong>${esc(n[1])}</strong>` : `<strong>${esc(n[0])}</strong>`}</div></div>`).join("")}</div>`, true)}
+    ${sec(ds.colors ? 6 : 5, "What changed", `<div class="cx-nums">${c.numbers.map((n, i) => `<div class="cx-num" data-reveal style="--d:${i}"><span class="cx-lab">${esc(n[2])}</span>${viz((c.viz || [])[i], n)}<div>${n[1] ? `<s>${esc(n[0])}</s><strong>${esc(n[1])}</strong>` : `<strong>${esc(n[0])}</strong>`}</div></div>`).join("")}</div>`, true)}
     ${sec(ds.colors ? 7 : 6, "The team", `<ul class="cx-team" data-reveal>${roles.map((r, i) => `<li><i>${n2(i + 1)}</i>${esc(r.charAt(0).toUpperCase() + r.slice(1))}</li>`).join("")}</ul><p class="cx-ask" data-reveal style="--d:1">${esc(s.name)} studio, ${c.weeks} weeks.</p>`)}
-    ${sec(ds.colors ? 8 : 7, "In their words", `<p class="cx-quote" data-reveal>“${esc(c.quote[0])}”</p><p class="cx-by" data-reveal style="--d:1">${esc(c.quote[1])}</p>`)}
+    <section class="cx-band"><div class="cx-wrap"><span class="cx-lab" data-reveal>In their words</span><p class="cx-quote" data-reveal>“${esc(c.quote[0])}”</p><p class="cx-by" data-reveal style="--d:1">${esc(c.quote[1])}</p></div></section>
     <div class="cx-wrap" style="padding-top:clamp(40px,6vw,90px)"><a class="cx-next" href="${caseHref(nx)}"><span class="cx-lab">Next case study</span><h2>${esc(nx.title)}</h2></a><p class="cx-more"><a href="work.html">More work</a></p></div>
     </article>`;
+    /* the reading bar along the top, and the chapter you are in at the bottom left */
+    const bar = $(".cx-bar i", el), chap = $(".cx-chap", el), secs = $$(".cx-sec", el);
+    const onRead = () => { const h = document.documentElement, max = h.scrollHeight - innerHeight; bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`; let cur = null; secs.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * 0.5) cur = s; }); const t = cur ? $(".cx-lab", cur).textContent : ""; if (chap.textContent !== t) chap.textContent = t; chap.classList.toggle("on", !!t); };
+    addEventListener("scroll", onRead, { passive: true }); onRead();
   };
 
   /* Studio page */
