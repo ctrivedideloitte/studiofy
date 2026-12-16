@@ -64,3 +64,11 @@
   .pc-js .ph.in-view .pc-cases > * { opacity: 1; transform: none; transition: opacity 800ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
   .pc-js .ph .pc-cases > :nth-child(1) { --d: 700ms; } .pc-js .ph .pc-cases > :nth-child(2) { --d: 800ms; } .pc-js .ph .pc-cases > :nth-child(3) { --d: 900ms; } .pc-js .ph .pc-cases > :nth-child(4) { --d: 1000ms; }
 }
+
+/* 16 Dec: no full stop after the pillar name (it bounced in and nudged the lines around it); the description runs wider, so it takes fewer lines;
+   and every rule is the same: same weight, same colour, and the two blocks share the same two columns */
+.pc-title .cy { display: none !important; }
+.ph .pc-desc { max-width: 72ch; }
+.ph .pc-svc.tight, .ph .pc-two { column-gap: clamp(20px, 2.6vw, 40px); }
+.ph .pc-svc.tight li, .ph .pc-two > div { border-top: 1px solid rgba(255, 255, 255, 0.32); }
+.ph .pc-svc.tight span, .ph .pc-two p { max-width: none; }

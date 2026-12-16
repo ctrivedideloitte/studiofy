@@ -33,6 +33,7 @@
   };
   let v0 = "quick";
   try { v0 = new URLSearchParams(location.search).get("view") || localStorage.getItem("sf_pcview") || "quick"; } catch (e) {}
+  if (!tabs.length) v0 = "quick";   /* a page with no switch is Quick view only */
   tabs.forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("sf_pcview", b.dataset.v); } catch (e) {} view(b.dataset.v); scrollTo({ top: 0, behavior: "instant" }); setTimeout(onScroll, 50); }));
   const tl = document.querySelector(".pcx-switch");
   if (tl) tl.addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); const i = tabs.findIndex(b => b.getAttribute("aria-selected") === "true"), n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; n.click(); n.focus(); });

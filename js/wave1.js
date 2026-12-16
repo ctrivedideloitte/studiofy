@@ -231,7 +231,7 @@
   /* ---------- 7. a lime circle opens from the click, the next page closes it ---------- */
   if (!reduce) {
     const root = document.documentElement;
-    const pt = document.createElement("div"); pt.id = "pt"; pt.setAttribute("aria-hidden", "true"); pt.innerHTML = '<img src="assets/logo-mark-black.png" alt="">'; document.body.appendChild(pt);
+    const pt = document.createElement("div"); pt.id = "pt"; pt.setAttribute("aria-hidden", "true"); pt.innerHTML = '<img alt="" style="display:none">';   /* the wipe is plain now: the old mark that flashed in the middle is gone */ document.body.appendChild(pt);
     const logo = pt.firstChild, R = (x, y) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 8;
     const hide = () => { pt.getAnimations().forEach(a => a.cancel()); logo.getAnimations().forEach(a => a.cancel()); pt.style.visibility = "hidden"; pt.style.clipPath = ""; root.classList.remove("pt-in"); };
     let arrive = null; try { arrive = JSON.parse(sessionStorage.getItem("sf_pt") || "null"); sessionStorage.removeItem("sf_pt"); } catch (e) {}

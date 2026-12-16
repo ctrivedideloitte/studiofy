@@ -51,3 +51,35 @@
 .tw-city[aria-pressed="true"] { background: var(--lime, #c6f31e); color: var(--ink, #0b0b0a); }
 @media (max-width: 700px) { .tw-bar { bottom: 84px; } .tw-lbl { padding: 0 8px 0 12px; } .tw-cities { justify-content: flex-start; } }
 @media (max-width: 700px) { .tw-hint { display: none; } }
+
+/* 16 Dec. The name sits on the photo (no tag popping out from below) */
+.tw-lab { left: 0; right: 0; bottom: 0; transform: none; padding: 26px 9px 8px; border-radius: 0 0 10px 10px; background: linear-gradient(rgba(11, 11, 10, 0), rgba(11, 11, 10, 0.82)); color: #fff; font: 600 clamp(0.62rem, 0.78vw, 0.8rem)/1.1 var(--font); letter-spacing: -0.005em; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 300ms ease; }
+.tw-sticky.is-explore .tw-lab { opacity: 1; }
+.tw-sticky.is-explore .tw-card:hover .tw-lab { transform: none; }
+/* the Wada pattern on Pune's people: it stays in colour while the photo is black and white */
+.tw-pat { position: absolute; z-index: 1; display: block; opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
+.tw-sticky.is-explore .tw-pat { opacity: 1; }
+.tw-pat.p-a { left: 7%; top: 5.6%; width: 30%; }
+.tw-pat.p-b { left: 7%; top: 5.6%; width: 62%; }
+/* sorted: the photos are small, so the name waits for the pointer and the photo comes forward */
+.tw-ph { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease; }
+.tw-sticky.is-sorted .tw-lab { opacity: 0; font-size: 0.5rem; padding: 14px 5px 5px; }
+.tw-sticky.is-sorted .tw-card:hover .tw-ph { transform: scale(2.3); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); }
+.tw-sticky.is-sorted .tw-card:hover .tw-lab { opacity: 1; }
+.tw-sticky.is-sorted .tw-field { cursor: default; }
+/* the studio headings of the sorted wall */
+.tw-grps { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0; }
+.tw-grp { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; height: 34px; font: 600 0.86rem/1 var(--font); letter-spacing: -0.005em; color: rgba(255, 255, 255, 0.9); border-bottom: 1px solid rgba(255, 255, 255, 0.24); padding-bottom: 8px; box-sizing: border-box; }
+.tw-grp img { height: 20px; width: auto; max-width: 46%; object-fit: contain; object-position: left center; }
+.tw-grp span { margin-left: auto; color: rgba(255, 255, 255, 0.6); font-weight: 500; }
+.tw-sticky.is-sorted::before { opacity: 1; height: clamp(150px, 20vh, 210px); }
+/* the Mix / Sort switch: glass, like the menu */
+.tw-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 99px; background: rgba(38, 38, 36, 0.52); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 30px rgba(0, 0, 0, 0.28); }
+.tw-switch button { position: relative; z-index: 1; appearance: none; border: 0; background: none; min-width: 84px; height: 38px; padding: 0 20px; border-radius: 99px; font: 500 0.92rem/1 var(--font); color: rgba(255, 255, 255, 0.78); cursor: pointer; transition: color 250ms ease; }
+.tw-switch button[aria-pressed="true"] { color: #0b0b0a; font-weight: 600; }
+.tw-switch button:active { transform: scale(0.97); }
+.tw-thumb { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 99px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tw-switch.is-sort .tw-thumb { transform: translateX(100%); }
+@media (max-width: 700px) { .tw-grp span { display: none; } .tw-grp img { max-width: 100%; height: 16px; } }
+@media (prefers-reduced-motion: reduce) { .tw-thumb, .tw-ph { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { .tw-switch { background: #1c1c1a; -webkit-backdrop-filter: none; backdrop-filter: none; } }

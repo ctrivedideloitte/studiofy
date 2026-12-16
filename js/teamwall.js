@@ -11,6 +11,10 @@
    PLACEHOLDERS: the portraits are the eight stand-in photos (assets/people/leader-N.jpg) plus four team photos (assets/photos/who-N, ritual-1),
    each cropped and mirrored several ways so the wall is not one face seventy times. All cards are the same size, and the explore canvas is a strict grid. Crafts are the eight capabilities, dealt out at random.
    Replace both from SF.team when it exists. Earlier versions: js/teamwall-v1.js (bubbles), js/teamwall-v2.js (dots). */
+/* 16 Dec: the row of city buttons is replaced by a two-way switch, Mix / Sort (after andreas.vision/play). Mix is the endless wall; Sort pulls everyone
+   into seven columns, one per studio, under that studio's logo. Each photo carries the person's name on the photo itself (STAND-IN NAMES until SF.team exists).
+   Pune's people carry a piece of the Wada pattern (squares and quarter-circles in Wada's four colours, taken from the Wada logo); the other studios get theirs
+   when their identities arrive. */
 (function () {
   const host = document.getElementById("teamWall");
   if (!host) return;
@@ -57,24 +61,36 @@
     const c2 = sameNear(); if (c2 <= c) c = c2; else [seatOrder[i], seatOrder[j]] = [seatOrder[j], seatOrder[i]];
   }
 
-  const hintText = coarse ? "Drag sideways to explore." : "Drag to explore. Hover anyone to meet them.";
+  const hintText = coarse ? "Drag sideways to explore." : "Drag to explore. Hover anyone to see them in colour.";
+  /* stand-in names: replace from SF.team ([{ name, studio, photo }]) when the roster arrives */
+  const FIRST = ["Aarav", "Diya", "Kabir", "Meera", "Rohan", "Ananya", "Vikram", "Ishita", "Arjun", "Sneha", "Nikhil", "Pooja", "Rahul", "Tanvi", "Siddharth", "Kavya", "Aditya", "Neha", "Karan", "Riya", "Manish", "Shreya", "Varun", "Aisha"];
+  const LAST = ["Kulkarni", "Sharma", "Iyer", "Deshmukh", "Reddy", "Banerjee", "Nair", "Mehta", "Joshi", "Rao", "Kapoor", "Pillai"];
+  const nameOf = i => FIRST[i % FIRST.length] + " " + LAST[(i * 5 + Math.floor(i / FIRST.length) * 3) % LAST.length];
+  /* the Wada pattern, drawn from the Wada logo: squares and quarter-circles in its four colours. Two cuts of it: a 2 x 2 block and a strip of five. */
+  const WC = { o: "#E07E27", l: "#BFCE1C", t: "#84C9C6", n: "#272A5A" };
+  const tile = (k, c, x, y) => { const f = ` fill="${WC[c]}"`; return k === "s" ? `<rect x="${x}" y="${y}" width="1" height="1"${f}/>` : k === "a" ? `<path d="M${x + 1} ${y + 1}V${y}A1 1 0 0 0 ${x} ${y + 1}Z"${f}/>` : k === "b" ? `<path d="M${x} ${y + 1}V${y}A1 1 0 0 1 ${x + 1} ${y + 1}Z"${f}/>` : k === "c" ? `<path d="M${x} ${y}H${x + 1}A1 1 0 0 1 ${x} ${y + 1}Z"${f}/>` : `<path d="M${x + 1} ${y}H${x}A1 1 0 0 0 ${x + 1} ${y + 1}Z"${f}/>`; };
+  const WADA = [
+    `<svg class="tw-pat p-a" viewBox="0 0 2.1 2.1" aria-hidden="true">${tile("s", "o", 0, 0)}${tile("b", "n", 1.1, 0)}${tile("c", "t", 0, 1.1)}${tile("s", "l", 1.1, 1.1)}</svg>`,
+    `<svg class="tw-pat p-b" viewBox="0 0 5.4 1" aria-hidden="true">${tile("s", "o", 0, 0)}${tile("s", "l", 1.1, 0)}${tile("a", "t", 2.2, 0)}${tile("b", "n", 3.3, 0)}${tile("c", "l", 4.4, 0)}</svg>`
+  ];
   host.innerHTML = `
     <div class="tw-field" aria-hidden="true"></div>
     <h2 class="tw-title"><span>People<i class="tw-dot">.</i></span></h2>
     <div class="tw-num" aria-hidden="true"><div class="tw-n"><b>0</b><b>0</b><b>0</b><i>+</i></div><div class="tw-d">designers<i class="tw-dot">.</i></div></div>
     <h2 class="tw-head" aria-hidden="true">250+ designers<i class="tw-dot">.</i></h2>
-    <div class="tw-bar" role="group" aria-label="Show people by studio location"><div class="tw-cities"><span class="tw-lbl">Location</span></div></div>
+    <div class="tw-grps" aria-hidden="true"></div>
+    <div class="tw-bar"><div class="tw-switch" role="group" aria-label="How the wall is arranged"><i class="tw-thumb" aria-hidden="true"></i><button type="button" data-m="mix" aria-pressed="true">Mix</button><button type="button" data-m="sort" aria-pressed="false">Sort</button></div></div>
     <p class="tw-cue" aria-hidden="true">Scroll to meet them</p>
     <p class="tw-hint" aria-hidden="true">${hintText}</p>
     <p class="tw-sr">250+ designers. A wall of portraits you can explore.</p>`;
   const field = host.querySelector(".tw-field"), title = host.querySelector(".tw-title"), num = host.querySelector(".tw-num");
-  const digits = [...num.querySelectorAll(".tw-n b")], zero = digits[2], head = host.querySelector(".tw-head"), cue = host.querySelector(".tw-cue"), hint = host.querySelector(".tw-hint"), filt = host.querySelector(".tw-bar"), cityRow = filt.querySelector(".tw-cities");
+  const digits = [...num.querySelectorAll(".tw-n b")], zero = digits[2], head = host.querySelector(".tw-head"), cue = host.querySelector(".tw-cue"), hint = host.querySelector(".tw-hint"), filt = host.querySelector(".tw-bar"), grpBox = host.querySelector(".tw-grps"), sw = host.querySelector(".tw-switch");
 
   const cards = specs.map((sp, i) => {
     const el = document.createElement("div");
     el.className = "tw-card";
     const craft = CRAFTS[Math.floor(rnd() * CRAFTS.length)];
-    el.innerHTML = `<div class="tw-ph"><img src="${sp.src}" alt="" loading="lazy" decoding="async" style="object-position:${sp.c.ox}% ${sp.c.oy}%;transform:scale(${sp.c.f * sp.c.s},${sp.c.s});transform-origin:${sp.c.ox}% ${sp.c.oy}%"></div><span class="tw-lab">${craft}</span>`;
+    el.innerHTML = `<div class="tw-ph"><img src="${sp.src}" alt="" loading="lazy" decoding="async" style="object-position:${sp.c.ox}% ${sp.c.oy}%;transform:scale(${sp.c.f * sp.c.s},${sp.c.s});transform-origin:${sp.c.ox}% ${sp.c.oy}%"></div><span class="tw-lab">${nameOf(i)}</span>`;
     field.append(el);
     const seat = seatOrder[i], col = seat % COLS, row = Math.floor(seat / COLS);
     return {
@@ -85,7 +101,7 @@
   });
 
   /* the studios: every card is dealt a city, in proportion to each studio's headcount (placeholder) */
-  const studios = ((window.SF && SF.studios) || []).map(s => ({ name: s.name, count: s.count || 1 }));
+  const studios = ((window.SF && SF.studios) || []).map(s => ({ name: s.name, slug: s.slug, count: s.count || 1 }));
   if (!studios.length) ["Mumbai", "Pune", "Hyderabad", "Bengaluru"].forEach(n => studios.push({ name: n, count: 1 }));
   {
     const tot = studios.reduce((a, c) => a + c.count, 0), q = studios.map(c => c.count / tot * N), n0 = q.map(Math.floor);
@@ -93,37 +109,33 @@
     q.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left-- > 0) n0[i]++; });
     const pool = []; n0.forEach((n, i) => { for (let k = 0; k < n; k++) pool.push(i); });
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    cards.forEach((c, i) => { c.city = pool[i]; c.el.querySelector(".tw-lab").textContent = c.craft + " \u00b7 " + studios[c.city].name; });
+    cards.forEach((c, i) => { c.city = pool[i]; });
   }
-  /* the location bar: one pill at the bottom. Pick a studio and the whole canvas becomes that studio's people (still endless, still draggable);
-     pick it again to bring everyone back. The people are dealt into the grid cells so neighbours differ (there are only a few stand-in faces per city). */
-  const htmls = cards.map(c => c.el.innerHTML);
-  let sel = -1, swapTo, fa = 1;
-  const fchips = studios.map((c, i) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "tw-city"; b.textContent = c.name; b.setAttribute("aria-pressed", "false");
-    b.addEventListener("click", () => pick(sel === i ? -1 : i));
-    cityRow.append(b); return b;
+  /* Pune's people wear the Wada pattern */
+  { let k = 0; cards.forEach(c => { if (studios[c.city].name === "Pune") c.el.querySelector(".tw-ph").insertAdjacentHTML("beforeend", WADA[k++ % WADA.length]); }); }
+  /* Mix / Sort. Sorted, every card flies to its studio's column; the wall stops drifting and cannot be dragged until it is mixed again. */
+  const LG = (window.SF && SF.logos) || {};
+  const groups = studios.map((st, i) => {
+    const el = document.createElement("div"); el.className = "tw-grp";
+    const logo = LG[st.slug] ? LG[st.slug].replace("-k.png", ".png") : "";
+    el.innerHTML = (logo ? `<img src="${logo}" alt="" loading="lazy" decoding="async">` : "") + `<span>${st.name}</span>`;
+    grpBox.append(el);
+    return { el, list: cards.filter(c => c.city === i) };
   });
-  function pick(i) {
-    fchips.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-    hint.textContent = i < 0 ? hintText : `${studios[i].name}. Tap it again to see everyone.`;
-    if (reduce) { apply(i); kick(); return; }
-    swapTo = i; kick();
-  }
-  function apply(i) {
-    sel = i; vx = vy = 0; px = py = 0;
-    if (i < 0) { cards.forEach(c => { c.el.innerHTML = htmls[c.i]; }); return; }
-    const list = cards.filter(c => c.city === i).map(c => c.i), n = list.length, k = Math.max(1, Math.floor(n / 2) | 1);
-    cards.forEach(c => {
-      const cell = gridOf[c.i], col = cell % GC, row = Math.floor(cell / GC);
-      c.el.innerHTML = htmls[list[(col + row * k) % n]];
-    });
-  }
+  let sorted = false, sm = 0;
+  const sbtns = [...sw.querySelectorAll("button")];
+  sbtns.forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.m === "sort"; if (v === sorted) return;
+    sorted = v; sbtns.forEach(x => x.setAttribute("aria-pressed", String(x === b))); sw.classList.toggle("is-sort", v);
+    hint.textContent = v ? "Sorted by studio. Hover anyone to see them." : hintText;
+    vx = vy = 0; if (window.sfSound && sfSound.flip) sfSound.flip();
+    if (reduce) sm = v ? 1 : 0;
+    kick();
+  }));
   cards.forEach(c => { c.el.style.zIndex = String(10 + c.z); });
 
   /* sizes, recomputed on resize */
-  let W = 0, H = 0, WW = 0, WH = 0, ox = 0, oy = 0, GC = 0, GR = 0, gridKey = "", gridOf = [];
+  let W = 0, H = 0, WW = 0, WH = 0, ox = 0, oy = 0, GC = 0, GR = 0, CW = 0, gridKey = "", gridOf = [];
   /* the canvas is a real grid: same-size cards in straight rows and columns with an even gap, repeating forever.
      The grid is one of 12x6, 9x8, 8x9 or 6x12 (72 cards), whichever covers the screen with the smallest cards, so it never shows a hole when panned. */
   const GAP = 0.12;
@@ -173,6 +185,22 @@
       c.intro = inView && !inTitle;                                                              // on screen when the page opens
       c.d = Math.hypot(c.gx, c.gy) / Math.hypot(WW / 2, WH / 2);
     });
+    /* where everyone stands when sorted: the studios in a row (two rows on a narrow screen), each a small block of photos under its logo */
+    {
+      const perRow = W < 760 ? 4 : groups.length, bands = Math.ceil(groups.length / perRow), mX = W * 0.04, top = clamp(H * 0.2, 150, 210), bot = clamp(H * 0.13, 96, 130);
+      const gw = (W - mX * 2) / perRow, bandH = (H - top - bot) / bands, labH = 46, gap = Math.max(4, gw * 0.03), nmax = Math.max(...groups.map(g => g.list.length));
+      let k = 3, sW = 0;
+      for (; k <= 8; k++) { sW = (gw * 0.86 - (k - 1) * gap) / k; if (Math.ceil(nmax / k) * (sW * 1.25 + gap) <= bandH - labH) break; }
+      sW = Math.min(sW, 92);
+      groups.forEach((g, gi) => {
+        const x0 = mX + (gi % perRow) * gw, y0 = top + Math.floor(gi / perRow) * bandH;
+        g.el.style.transform = `translate3d(${x0.toFixed(1)}px,${y0.toFixed(1)}px,0)`; g.el.style.width = (gw * 0.86).toFixed(1) + "px";
+        g.list.forEach((c, j) => {
+          c.sx = x0 + (j % k) * (sW + gap) + sW / 2 - W / 2; c.sy = y0 + labH + Math.floor(j / k) * (sW * 1.25 + gap) + sW * 0.625 - H / 2; c.ss = sW / cw;
+          c.sd = (gi / groups.length) * 0.5 + (j / Math.max(1, g.list.length)) * 0.22;   // the columns fill one after another, left to right
+        });
+      });
+    }
     ox = zero.offsetLeft + zero.offsetWidth / 2 - num.offsetWidth / 2;                          // where the 0 sits in the number, from its middle
     oy = zero.offsetTop + zero.offsetHeight / 2 - num.offsetHeight / 2 - zero.offsetHeight * 0.02;
   }
@@ -181,7 +209,7 @@
   let px = 0, py = 0, vx = 0, vy = 0, drag = null, dragged = false, ptr = null, mx = 0, my = 0, m = 0, goal = 0, visible = false, raf = 0, last = 0;
   const DRIFT = [-10, -6];
   field.addEventListener("pointerdown", e => {
-    if (m < 0.97 || e.button !== 0) return;
+    if (m < 0.97 || e.button !== 0 || sorted) return;
     drag = { x: e.clientX, y: e.clientY, px, py, hx: [] }; dragged = false;
   });
   addEventListener("pointermove", e => {
@@ -219,9 +247,9 @@
     host.classList.toggle("is-explore", explore);
     host.classList.toggle("is-drag", !!drag && dragged);
 
-    if (swapTo !== undefined) { fa -= dt * 6; if (fa <= 0) { fa = 0; apply(swapTo); swapTo = undefined; } }
-    else if (fa < 1) fa = Math.min(1, fa + dt * 6);
-    if (explore && !drag && !reduce) {
+    if (!reduce) { const to = sorted && explore ? 1 : 0; sm += clamp(to - sm, -dt / 1.5, dt / 1.5); }
+    host.classList.toggle("is-sorted", sm > 0.5 && explore); grpBox.style.opacity = explore ? ss(0.55, 1, sm).toFixed(3) : "0";
+    if (explore && !drag && !reduce && sm === 0) {
       vx *= Math.exp(-dt * 2.4); vy *= Math.exp(-dt * 2.4);
       let ex = 0, ey = 0;
       if (ptr && !coarse) {                                                // near an edge: slide that way
@@ -266,14 +294,14 @@
         const wx = wrap(c.gx + px + WW / 2, WW) - WW / 2, wy = wrap(c.gy + py + WH / 2, WH) - WH / 2;
         x = wx * zw; y = wy * zw; s = zw; rot = 0;
         a = ss(T.w0 + c.d * 0.12, T.w0 + 0.16 + c.d * 0.12, m);
-        a *= fa;
+        if (sm > 0) { const e = ss(0, 1, clamp((sm - c.sd * 0.6) / 0.4)); x = lerp(x, c.sx, e); y = lerp(y, c.sy, e); s = lerp(s, c.ss, e); }
       }
       const px_ = cx + x - c.w / 2, py_ = cy + y - c.h / 2;
       const vis = a > 0.003 && px_ > -c.w * 2 && px_ < W + c.w && py_ > -c.h * 2 && py_ < H + c.h;
       if (vis !== c.vis) { c.vis = vis; c.el.style.display = vis ? "" : "none"; }
       if (vis) { c.el.style.opacity = a.toFixed(3); c.el.style.transform = `translate3d(${px_.toFixed(1)}px,${py_.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${s.toFixed(3)})`; }
     }
-    const moving = Math.abs(goal - m) > 0.0004 || swapTo !== undefined || fa < 1 || (explore && !reduce) || (m < 0.3 && ptr) || Math.hypot(vx, vy) > 2 || (m < 0.9 && Math.abs(px) + Math.abs(py) > 0.5);
+    const moving = Math.abs(goal - m) > 0.0004 || (sorted ? sm < 1 : sm > 0) || (explore && !reduce && !sorted) || (m < 0.3 && ptr) || Math.hypot(vx, vy) > 2 || (m < 0.9 && Math.abs(px) + Math.abs(py) > 0.5);
     if (visible && moving && !reduce) raf = requestAnimationFrame(frame);
   }
   function kick() { if (!raf && visible) { last = 0; raf = requestAnimationFrame(frame); } }

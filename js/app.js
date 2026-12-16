@@ -174,9 +174,9 @@
       <div class="footer-panel">
         <div class="stack" style="--gap:1.6rem"><span class="foot-word">Experience Design</span><p class="fine">The design studio inside Deloitte India. 240 designers, doing it every day.</p></div>
         <nav aria-label="Footer">${links.map(l => `<a href="${l[0]}">${l[1]}.</a>`).join("")}</nav>
-        <div class="stack"><p class="h-sm">Write to the studio.</p><a class="link-arrow" href="mailto:studiofy@deloitte.com"><span class="di" data-ico="mail"></span>studiofy@deloitte.com</a><p class="fine" style="margin-top:2rem">This is a showcase. There is no form, just people.</p></div>
+        
       </div>
-      <div class="footer-bottom"><span>© Experience Design · Deloitte India. Draft.</span><span>Studiofy is a studio inside Deloitte India.</span></div>
+      <div class="footer-bottom"><span>© Experience Design · Deloitte India. Draft.</span><span>A studio inside Deloitte India.</span></div>
     </footer>`;
 
   /* studio-road rail (Route 66 pattern) */
@@ -184,6 +184,30 @@
     const cs = qs.get("s");
     document.body.insertAdjacentHTML("beforeend", `<nav class="rail" aria-label="Studios">${SF.studios.map(s => `<a href="${studioHref(s)}" data-stop="${s.slug}" class="${s.slug === cs ? "on" : ""}"><i></i><span>${String(s.n).padStart(2, "0")} ${esc(s.name)}</span></a>`).join("")}</nav>`);
   }
+
+  /* The site's own dropdown. Any <select> handed to this is hidden and driven by a pill button and a glass list that match the menu,
+     so no browser-default dropdown shows anywhere. The <select> stays underneath as the value, and still fires "change". */
+  const dsSelect = sel => {
+    if (!sel || sel.dataset.ds) return; sel.dataset.ds = "1";
+    const opts = [...sel.options], wrap = document.createElement("div"); wrap.className = "dd";
+    wrap.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span></span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button><ul class="dd-list" role="listbox" tabindex="-1" aria-label="${esc(sel.getAttribute("aria-label") || "")}">${opts.map((o, i) => `<li role="option" data-i="${i}">${esc(o.textContent)}</li>`).join("")}</ul>`;
+    sel.hidden = true; sel.after(wrap);
+    const btn = $(".dd-btn", wrap), lab = $("span", btn), list = $(".dd-list", wrap), items = $$("li", list);
+    let hot = 0;
+    const paint = () => { lab.textContent = opts[sel.selectedIndex].textContent; items.forEach((li, i) => { li.setAttribute("aria-selected", String(i === sel.selectedIndex)); li.classList.toggle("hot", i === hot); }); wrap.classList.toggle("has", sel.selectedIndex > 0); };
+    const open = v => { wrap.classList.toggle("open", v); btn.setAttribute("aria-expanded", String(v)); if (v) { hot = sel.selectedIndex; paint(); } };
+    const choose = i => { sel.selectedIndex = i; sel.dispatchEvent(new Event("change", { bubbles: true })); open(false); paint(); btn.focus(); };
+    btn.addEventListener("click", () => open(!wrap.classList.contains("open")));
+    items.forEach((li, i) => { li.addEventListener("click", () => choose(i)); li.addEventListener("pointerenter", () => { hot = i; paint(); }); });
+    wrap.addEventListener("keydown", e => {
+      const isOpen = wrap.classList.contains("open");
+      if (e.key === "Escape" && isOpen) { e.preventDefault(); open(false); btn.focus(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!isOpen) open(true); else { hot = (hot + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length; paint(); } }
+      else if ((e.key === "Enter" || e.key === " ") && isOpen) { e.preventDefault(); choose(hot); }
+    });
+    document.addEventListener("pointerdown", e => { if (!wrap.contains(e.target)) open(false); });
+    paint();
+  };
 
   /* ---------- renderers ---------- */
   const R = {};
@@ -227,7 +251,7 @@
             <path class="route-base" d="${routeD}"/>
             <path class="route-fill" d="${routeD}"/>
             ${st.map((s, i) => { const l = LBL[s.slug] || [16, 5, "start"]; return `<g class="city" data-i="${i}" transform="translate(${f(P[i][0])} ${f(P[i][1])})" tabindex="0" role="button" aria-label="${esc(s.name)}"><circle class="pulse" r="11"/><circle class="ring" r="8"/><circle class="dot" r="3.4"/></g>`; }).join("")}
-            <g class="trip-car"><g class="car-in"><rect x="-19" y="-19" width="38" height="38" rx="10"/><image href="assets/logo-mark-black.png" x="-12" y="-12" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></g></g>
+            <g class="trip-car"><g class="car-in"><rect x="-19" y="-19" width="38" height="38" rx="10"/><circle r="6" fill="#0b0b0a"/></g></g>
           </svg>
         </div>
         <i class="trip-lead" aria-hidden="true"></i>
@@ -936,9 +960,7 @@
   };
   R.caseCarousel = el => { el.innerHTML = SF.cases.map(ccardHTML).join(""); };
 
-  R.homeNews = el => {
-    const sm = SF.summit;
-    el.innerHTML = `<article class="feature am" data-reveal>
+  const summitCard = sm => `<article class="feature am" data-reveal>
         <a class="feature-link" href="event.html" aria-label="Experience Summit, ${esc(sm.city)}, ${esc(sm.when)}"></a>
         <div class="am-band"><b>Experience Summit</b><i></i><span>${esc(sm.when)} · ${esc(sm.city)}</span></div>
         <div class="am-copy">
@@ -948,7 +970,11 @@
           <div class="am-foot"><img src="assets/andmore/logo-black.png" alt="&amp;more" width="44" height="63"><p>Hosted by the USI Experience Design team<br>for USI leaders</p>${btn("event.html", "See the Summit")}</div>
         </div>
         <div class="am-art" aria-hidden="true"><img src="assets/andmore/amp.png" alt="" width="643" height="721" loading="lazy" decoding="async"><span class="am-eye"><i></i></span></div>
-      </article>
+      </article>`;
+  R.summitCard = el => { el.innerHTML = summitCard(SF.summit); };
+  R.homeNews = el => {
+    const sm = SF.summit;
+    el.innerHTML = `${summitCard(sm)}
       <div style="margin-top:clamp(28px,4vw,56px)">${SF.posts.filter(p => p.type !== "Event").slice(0, 3).map(postHTML).join("")}</div>`;
   };
 
@@ -1066,54 +1092,47 @@
   };
 
   /* Work index with filters */
-  R.work = el => {
-    const uniq = a => [...new Set(a)];
-    const ind = uniq(SF.cases.map(c => c.industry)), stu = uniq(SF.cases.map(c => studioBy(c.studio).name)), cap = uniq(SF.cases.flatMap(c => c.caps));
-    const sel = (id, label, opts) => `<label class="sr" style="display:contents"><select id="${id}" aria-label="${label}"><option value="">${label}</option>${opts.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>`;
-    el.innerHTML = `<div class="filters" style="margin-bottom:28px">${sel("fInd", "Industry", ind)}${sel("fStu", "Studio", stu)}${sel("fCap", "Capability", cap)}<span class="small" id="fCount" style="margin-left:8px"></span></div><div class="wgrid" id="wgrid"></div>`;
-    const draw = () => {
-      const a = $("#fInd").value, b = $("#fStu").value, c = $("#fCap").value;
-      const list = SF.cases.filter(x => (!a || x.industry === a) && (!b || studioBy(x.studio).name === b) && (!c || x.caps.includes(c)));
-      $("#wgrid").innerHTML = list.length ? list.map(ccardHTML).join("") : `<p class="empty" style="grid-column:1/-1">Nothing here yet. Check back next month.</p>`;
-      $("#fCount").textContent = `${list.length} of ${SF.cases.length} shown`;
-      $$("#wgrid [data-reveal]").forEach(e => e.classList.add("in"));
-    };
-    $$("select", el).forEach(s => s.addEventListener("change", draw)); draw();
+  R.work = el => {   /* just the list: the Industry / Studio / Capability filters are taken out */
+    el.innerHTML = `<div class="wgrid" id="wgrid">${SF.cases.map(ccardHTML).join("")}</div>`;
+    $$("#wgrid [data-reveal]").forEach(e => e.classList.add("in"));
   };
 
   /* Case study page */
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".case-close")) { try { sessionStorage.setItem("sf_restore", "1"); } catch (er) {} } }, true);   // the close button asks the home page to restore its scroll spot
   R.case = el => {
-    const c = caseBy(qs.get("c")) || SF.cases[0], s = studioBy(c.studio), idx = SF.cases.indexOf(c), nx = SF.cases[(idx + 1) % SF.cases.length];
-    try { if (false && sessionStorage.getItem("sf_back") && !document.querySelector(".case-close")) document.body.insertAdjacentHTML("beforeend", `<a class="case-close" href="index.html" aria-label="Close case study and go back to the case cards" title="Back to the cases"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>`); } catch (e) {}   // lives on <body>, so no section can stack over it
-    document.title = `${c.title} — Studiofy`;
-    el.innerHTML = `
-    <section class="case-hero">${cart(c, c.slug, false)}
-      <p class="crumbs"><a href="work.html">Work</a> ${I.arrow} <span>${esc(c.industry)}</span></p>
-      <h1 class="display split" style="font-size:clamp(3rem,10vw,10.4rem);max-width:12ch">${esc(c.title)}</h1>
-      <p class="lede" style="color:#fff;margin-top:24px;max-width:46ch" data-reveal>${esc(c.line)}</p>
-    </section>
-    <div class="wrap" style="padding-top:28px"><dl class="facts" data-reveal>
-      <div><dt><span class="di" data-ico="briefcase"></span>Client</dt><dd>${esc(c.client)}</dd></div><div><dt><span class="di" data-ico="building"></span>Industry</dt><dd>${esc(c.industry)}</dd></div>
-      <div><dt><span class="di" data-ico="pin"></span>Studio</dt><dd><a class="link-arrow" href="${studioHref(s)}">${esc(s.name)}</a></dd></div>
-      <div><dt><span class="di" data-ico="clock"></span>Duration</dt><dd>${c.weeks} weeks</dd></div><div><dt><span class="di" data-ico="users"></span>Team</dt><dd>${esc(c.team)}</dd></div></dl></div>
-    <div class="wrap">
-      <section class="cs"><h2 class="h-md">The brief.</h2><div><p class="big" data-reveal>“${esc(c.brief)}”</p></div></section>
-      <section class="cs"><h2 class="h-md">What we found.</h2><div><p class="big" data-reveal>${esc(c.found)}</p></div></section>
-      <section class="cs"><div><h2 class="h-md">What we made.</h2><p class="small" style="margin-top:12px">Captions say why, not what.</p></div>
-        <div class="stack" style="--gap:clamp(30px,5vw,70px)">${c.made.map((m, i) => `<div data-reveal><h3 class="h-md" style="margin-bottom:10px">${esc(m[0])}</h3><p class="body">${esc(m[1])}</p>${cart(c, c.slug + "m" + i, true, i + 1)}</div>`).join("")}</div></section>
-      <section class="cs" style="display:block"><h2 class="h-md" style="margin-bottom:28px">What changed.</h2>
-        <div class="three">${c.numbers.map((n, i) => `<div class="ba ${["on-lime", "on-paper", ""][i % 3]}" data-reveal style="--d:${i}${i % 3 === 2 ? ";background:var(--surface-2)" : ""}"><p class="small" style="color:inherit;opacity:.7">${esc(n[2])}</p><div>${n[1] ? `<p class="from">${esc(n[0])}</p><p class="num" style="margin-top:8px">${esc(n[1])}</p>` : `<p class="num">${esc(n[0])}</p>`}</div></div>`).join("")}</div></section>
-      <section class="cs"><h2 class="h-md">In their words.</h2><div><p class="quote" data-reveal>${esc(c.quote[0])}</p><p class="small" style="margin-top:18px">${esc(c.quote[1])}</p></div></section>
+    /* One skeleton, many skins: the page is laid out the same for every project, and dressed in that project's own design system (css/case.css, SF.cases[].skin / .ds). */
+    const c = caseBy(qs.get("c")) || SF.cases[0], s = studioBy(c.studio), idx = SF.cases.indexOf(c), nx = SF.cases[(idx + 1) % SF.cases.length], ds = c.ds || {};
+    document.title = `${c.title} — Experience Design`;
+    document.documentElement.dataset.cs = c.skin || "site";
+    const n2 = i => String(i).padStart(2, "0"), roles = String(c.team || "").split(",").map(r => r.trim()).filter(Boolean);
+    const sec = (n, name, body, wide) => `<section class="cx-sec${wide ? " wide" : ""}"><div class="cx-wrap"><div data-reveal><span class="cx-lab"><b>${n2(n)}</b>${name}</span></div><div>${body}</div></div></section>`;
+    el.innerHTML = `<article class="cx">
+    <header class="cx-hero"><div class="cx-wrap">
+      <div><p class="crumbs"><a href="work.html">Work</a> ${I.arrow} <span>${esc(c.industry)}</span></p><span class="cx-lab" data-reveal><b>Case study</b>${esc(c.industry)} · ${esc(s.name)}</span>
+        <h1 data-reveal>${esc(c.title)}</h1><p class="cx-line" data-reveal style="--d:1">${esc(c.line)}</p></div>
+      <figure class="cx-pic" data-reveal style="--d:1"><img src="assets/cases/${c.slug}.jpg" alt="" decoding="async"></figure>
     </div>
-    <div class="wrap section tight"><a class="next-stop on-lime" href="${caseHref(nx)}"><p class="small" style="color:rgba(11,11,10,.7)">Next case study</p><h2 class="h-xl" style="max-width:12ch;margin-top:10px">${esc(nx.title)}</h2><span class="go">${I.arrow}</span></a>
-      <div class="row" style="margin-top:28px">${btn(studioHref(s), "Meet the studio that made it", "ghost")}${btn("work.html", "More work", "ghost")}</div></div>`;
+    <div class="cx-wrap"><dl class="cx-facts" data-reveal><div><dt>Client</dt><dd>${esc(c.client)}</dd></div><div><dt>Industry</dt><dd>${esc(c.industry)}</dd></div><div><dt>Studio</dt><dd>${esc(s.name)}</dd></div><div><dt>Duration</dt><dd>${c.weeks} weeks</dd></div><div><dt>Capabilities</dt><dd>${esc((c.caps || []).join(", "))}</dd></div></dl></div></header>
+    ${sec(1, "The problem", `<p class="cx-big" data-reveal>${esc(c.problem || c.brief)}</p><p class="cx-ask" data-reveal style="--d:1"><b>The brief.</b> ${esc(c.brief)}</p>`)}
+    ${sec(2, "What we found", `<p class="cx-big" data-reveal>${esc(c.found)}</p>`)}
+    ${sec(3, "The solution", `<p class="cx-big" data-reveal>${esc(c.solution || "")}</p><ol class="cx-sol">${c.made.map((m, i) => `<li data-reveal style="--d:${i}"><i>${n2(i + 1)}</i><h3>${esc(m[0])}</h3><p>${esc(m[1])}</p></li>`).join("")}</ol>`, true)}
+    ${sec(4, "The screens", `<div class="cx-shots">${c.made.map((m, i) => `<figure class="cx-shot" data-reveal style="--d:${i}"><div class="f"><img src="assets/cases/${c.slug}-${i + 1}.jpg" alt="" loading="lazy" decoding="async"></div><figcaption><b>${n2(i + 1)}</b>${esc(m[0])}</figcaption></figure>`).join("")}</div>`, true)}
+    ${ds.colors ? sec(5, "The design system", `<h2 data-reveal>${esc(ds.name)}.</h2><div class="cx-ds">
+        <div data-reveal><span class="cx-lab">Colour</span><div class="cx-sw">${ds.colors.map(k => `<span><i style="--c:${k[1]}"></i><em>${esc(k[0])}</em>${k[1]}</span>`).join("")}</div></div>
+        <div data-reveal style="--d:1"><span class="cx-lab">Type</span><p class="cx-aa">Aa</p><p class="cx-type"><b>${esc(ds.type[0])}.</b> ${esc(ds.type[1])}</p></div>
+        <div data-reveal style="--d:2"><span class="cx-lab">Shape</span><div class="cx-ui"><span class="cx-btn">Continue</span><span class="cx-btn g">Back</span><span class="cx-chip">${esc(c.industry)}</span><span class="cx-field">A field, at rest</span></div><p class="cx-type">${esc(ds.shape)}</p></div>
+      </div>`, true) : ""}
+    ${sec(ds.colors ? 6 : 5, "What changed", `<div class="cx-nums">${c.numbers.map((n, i) => `<div class="cx-num" data-reveal style="--d:${i}"><span class="cx-lab">${esc(n[2])}</span><div>${n[1] ? `<s>${esc(n[0])}</s><strong>${esc(n[1])}</strong>` : `<strong>${esc(n[0])}</strong>`}</div></div>`).join("")}</div>`, true)}
+    ${sec(ds.colors ? 7 : 6, "The team", `<ul class="cx-team" data-reveal>${roles.map((r, i) => `<li><i>${n2(i + 1)}</i>${esc(r.charAt(0).toUpperCase() + r.slice(1))}</li>`).join("")}</ul><p class="cx-ask" data-reveal style="--d:1">${esc(s.name)} studio, ${c.weeks} weeks.</p>`)}
+    ${sec(ds.colors ? 8 : 7, "In their words", `<p class="cx-quote" data-reveal>“${esc(c.quote[0])}”</p><p class="cx-by" data-reveal style="--d:1">${esc(c.quote[1])}</p>`)}
+    <div class="cx-wrap" style="padding-top:clamp(40px,6vw,90px)"><a class="cx-next" href="${caseHref(nx)}"><span class="cx-lab">Next case study</span><h2>${esc(nx.title)}</h2></a><p class="cx-more"><a href="work.html">More work</a></p></div>
+    </article>`;
   };
 
   /* Studio page */
   R.studio = el => {
     const s = studioBy(qs.get("s")) || SF.studios[0], i = SF.studios.indexOf(s), nx = SF.studios[(i + 1) % SF.studios.length];
-    document.title = `${s.name} studio — Studiofy`;
+    document.title = `${s.name} studio — Experience Design`;
     const myCases = SF.cases.filter(c => c.studio === s.slug), myPosts = SF.posts.filter(p => p.studio === s.slug);
     const crew = Array.from({ length: Math.min(s.count, 24) }, (_, k) => ({ d: SF.disciplines[k % 9], k }));
     el.innerHTML = `
@@ -1152,17 +1171,17 @@
   /* News feed */
   R.news = el => {
     const types = ["All", "News", "Event", "Article", "Recognition"];
-    el.innerHTML = `<div class="filters" id="nf">${types.map((t, i) => `<button class="chip" aria-pressed="${i === 0}" data-t="${t}">${t === "All" ? "All" : t + "s"}</button>`).join("")}<select id="ns" aria-label="Studio"><option value="">All studios</option>${SF.studios.slice(0, 4).map(s => `<option value="${s.slug}">${esc(s.name)}</option>`).join("")}</select></div><div id="nlist" style="margin-top:28px"></div>`;
+    el.innerHTML = `<div class="filters" id="nf">${types.map((t, i) => `<button class="chip" aria-pressed="${i === 0}" data-t="${t}">${t === "All" || t === "News" ? t : t === "Recognition" ? t : t + "s"}</button>`).join("")}<select id="ns" aria-label="Studio"><option value="">All studios</option>${SF.studios.slice(0, 4).map(s => `<option value="${s.slug}">${esc(s.name)}</option>`).join("")}</select></div><div id="nlist" style="margin-top:28px"></div>`;
     let t = "All";
     const draw = () => { const st = $("#ns").value; const l = SF.posts.filter(p => (t === "All" || p.type === t) && (!st || p.studio === st)); $("#nlist").innerHTML = l.length ? l.map(postHTML).join("") : `<p class="empty">Nothing here yet. Check back soon.</p>`; $$("#nlist [data-reveal]").forEach(e => e.classList.add("in")); };
     $$("#nf .chip").forEach(c => c.addEventListener("click", () => { t = c.dataset.t; $$("#nf .chip").forEach(x => x.setAttribute("aria-pressed", x === c)); draw(); }));
-    $("#ns").addEventListener("change", draw); draw();
+    $("#ns").addEventListener("change", draw); draw(); dsSelect($("#ns"));
   };
 
   /* Article page */
   R.article = el => {
     const p = SF.posts.find(x => x.slug === qs.get("a")) || SF.posts[0], s = studioBy(p.studio);
-    document.title = `${p.title} — Studiofy`;
+    document.title = `${p.title} — Experience Design`;
     el.innerHTML = `
     <section class="page-head" style="padding-bottom:30px"><p class="crumbs" style="position:static;margin-bottom:28px"><a href="news.html">News & events</a> ${I.arrow} <span>${p.type}</span></p>
       <h1 class="display split" style="font-size:clamp(3rem,9vw,9.4rem);max-width:13ch">${esc(p.title)}</h1>
@@ -1333,7 +1352,7 @@
       <span class="reel-thumb" aria-hidden="true">${art("reelthumb", ["#151513", "#c6f31e", "#2a2a26", "#f3f2ea"], false)}<video class="reel-thumb-video" muted loop playsinline preload="auto" poster="assets/showreel-poster.jpg" hidden></video></span>
       <span class="reel-label"><span>Play showreel</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1h5v5M13 1 7.5 6.5M6 3H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8"/></svg></span>
     </button>
-    <div class="reel-modal" id="reelModal" role="dialog" aria-modal="true" aria-label="Studiofy showreel" aria-hidden="true">
+    <div class="reel-modal" id="reelModal" role="dialog" aria-modal="true" aria-label="Showreel" aria-hidden="true">
       <button class="reel-close" id="reelClose">Close</button>
       <div class="reel-stage" id="reelStage"></div>
     </div>`);
@@ -1378,8 +1397,8 @@
   /* home: the first screen IS the showreel. Scroll shrinks it into the chip and reveals the hero. */
   if (page === "home" && !reduce && $("#intro")) {
     const intro = $("#intro"), sticky = $(".intro-sticky"), reel = document.createElement("div");
-    reel.className = "reel-hero"; reel.setAttribute("aria-label", "Studiofy showreel");
-    reel.innerHTML = `<div class="reel-host"></div><div class="reel-ui"><img src="assets/logo-word-white.png?v=3" alt="Studiofy" width="113" height="30"><span class="reel-scroll"><span>Scroll</span>${icon("down", 20)}</span></div>`;
+    reel.className = "reel-hero"; reel.setAttribute("aria-label", "Showreel");
+    reel.innerHTML = `<div class="reel-host"></div><div class="reel-ui"><span class="reel-scroll"><span>Scroll</span>${icon("down", 20)}</span></div>`;
     sticky.append(reel);
     const heroReel = makeReel($(".reel-host", reel), false), ui = $(".reel-ui", reel), cs = getComputedStyle(chip);
     let playing = false, raf = 0;

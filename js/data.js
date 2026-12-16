@@ -86,6 +86,20 @@ window.SF = (function () {
       quote: ["My mother filled it in without calling me. That was the whole brief.", "Director of Citizen Services, a state department"] }
   ];
 
+  /* Each case study is shown in the design system of its own project (css/case.css). `skin` picks the look; `ds` is what the "design system" section prints;
+     `problem` and `solution` are the two statements the page opens on (cut from the case's own summary line, nothing new). SAMPLE systems until each project sends its real one. */
+  const caseSkins = {
+    "the-claim-that-settles-itself": { skin: "calm", problem: "Claims took 11 days and six phone calls.", solution: "We rebuilt the journey around the moment of loss, not the policy number.",
+      ds: { name: "Calm", type: ["Fraunces", "A soft serif for headings, so the worst day of the year reads gently."], colors: [["Moss", "#1F5A45"], ["Paper", "#F4EFE6"], ["Ember", "#E8743B"], ["Ink", "#17251F"]], shape: "Corners of 30. Pills for every action." } },
+    "47-screens-became-9": { skin: "grid", problem: "An onboarding flow built over ten years: 47 screens.", solution: "Same checks, a third of the questions. Nine screens.",
+      ds: { name: "Ledger", type: ["Space Grotesk + Plex Mono", "A grotesk for the words, a mono for every number and label."], colors: [["Signal", "#4D7CFF"], ["Midnight", "#080D1C"], ["Go", "#B8FF5C"], ["Frost", "#EAF0FF"]], shape: "Corners of 3. Everything sits on a 72 grid." } },
+    "one-system-fourteen-products": { skin: "spec", problem: "Fourteen product teams, fourteen shades of blue.", solution: "One set of parts, built once in code and in Figma, used by fourteen teams.",
+      ds: { name: "One", type: ["IBM Plex Sans", "One humanist sans, two weights, for fourteen products."], colors: [["Teal", "#00A7B5"], ["White", "#FFFFFF"], ["Amber", "#FFC83D"], ["Deep", "#0A2830"]], shape: "Corners of 12. Pills for tags only." } },
+    "a-form-nobody-fears": { skin: "", problem: "A 22-page form people dreaded.", solution: "A short conversation, in two languages.",
+      ds: { name: "Studio", type: ["Helvetica Neue", "The studio's own type, bold and tight."], colors: [["Lime", "#C6F31E"], ["Ink", "#0B0B0A"], ["Cyan", "#33F0FF"], ["Paper", "#F3F2EA"]], shape: "Corners of 20. Pills for actions." } }
+  };
+  cases.forEach(c => Object.assign(c, caseSkins[c.slug] || {}));
+
   const posts = [
     { slug: "why-we-stopped-designing-dashboards-first", type: "Article", date: "12 November 2026", studio: "pune", title: "Why we stopped designing dashboards first.", dek: "Start with the decision someone has to make on Monday morning. The dashboard comes last.", author: "Studio lead, Pune", read: "6 min read" },
     { slug: "pune-research-lab", type: "News", date: "29 October 2026", studio: "pune", title: "Pune studio opens its research lab.", dek: "Two rooms, one-way glass and a lot of tea. The lab is open to every studio.", author: "", read: "" },
