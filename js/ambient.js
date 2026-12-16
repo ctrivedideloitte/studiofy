@@ -6,7 +6,7 @@
 (function () {
   if (window.__sfAmbient) return; window.__sfAmbient = true;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  const KEY = "sf_sound", LEVEL = 0.34;
+  const KEY = "sf_sound", LEVEL = 0.16;                         // the music is a quiet bed now; the interface sounds sit on top of it
   let want = true; try { want = localStorage.getItem(KEY) !== "0"; } catch (e) {}      // on unless the visitor turned it off
   let ctx = null, master = null, bus = null, started = false, duck = false, timers = [];
 
@@ -47,7 +47,7 @@
     master.connect(comp); comp.connect(ctx.destination);
     const dry = ctx.createGain(); dry.gain.value = 0.55; dry.connect(master);
     const verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 6, 2.6);
-    const wet = ctx.createGain(); wet.gain.value = 0.9; verb.connect(wet); wet.connect(master);
+    const wet = ctx.createGain(); wet.gain.value = 0.5; verb.connect(wet); wet.connect(master);
     bus = ctx.createGain(); bus.connect(dry); bus.connect(verb);
     /* the warmth: everything passes a low filter that slowly opens and closes */
     const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1100; lp.Q.value = 0.4; lp.connect(bus);
@@ -105,12 +105,24 @@
     [[1, 1], [4.0, 0.12], [9.2, 0.03]].forEach(([mul, amp]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = "sine"; o.frequency.value = f * mul; og.gain.value = amp; o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + dur + 0.1); });
     g.connect(lp); lp.connect(bus);
   }
+  /* a short filtered breath of noise: the sound of a card turning */
+  function whoosh(t0, vol, f0, f1, len) {
+    const n = Math.floor(ctx.sampleRate * len), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < n; k++) d[k] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.4; bp.frequency.setValueAtTime(f0, t0); bp.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + len * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t0); src.stop(t0 + len);
+  }
+  let lastUi = 0;
   window.sfSound = {
+    flip() { if (!ready()) return; const now = ctx.currentTime; if (now - lastUi < 0.12) return; lastUi = now; whoosh(now, 0.5, 500, 2600, 0.22); tone(79, now + 0.16, 0.1, 0.5); },     // a card turns: a quick swish, then a small click of a note
+    pop(i) { if (!ready()) return; const now = ctx.currentTime; if (now - lastUi < 0.05) return; lastUi = now; tone(SCALE[(i || 0) % SCALE.length] + 12, now + 0.01, 0.16, 0.6); },          // a tile lands
     stat(i, last) {                                                              // i: which statistic has come up; last: it is the closing "1 connected studio"
       if (!ready()) return;
       const now = ctx.currentTime; if (now - lastBlip < 0.09) return; lastBlip = now;
-      if (!last) { tone(SCALE[Math.max(0, Math.min(SCALE.length - 1, i))], now + 0.01, 0.07, 1.5); return; }
-      [60, 64, 67, 72].forEach((m, k) => tone(m, now + 0.02 + k * 0.07, 0.05, 2.6));
+      if (!last) { tone(SCALE[Math.max(0, Math.min(SCALE.length - 1, i))], now + 0.01, 0.22, 1.1); return; }
+      [60, 64, 67, 72].forEach((m, k) => tone(m, now + 0.02 + k * 0.07, 0.14, 2.2));
       const len = 1.1, n = Math.floor(ctx.sampleRate * len), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
       for (let k = 0; k < n; k++) d[k] = Math.random() * 2 - 1;
       const src = ctx.createBufferSource(); src.buffer = buf;

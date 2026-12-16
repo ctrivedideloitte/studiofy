@@ -25,7 +25,7 @@
       return `<div class="sv-tile ${f.th}" style="--k:${i}" tabindex="0" role="group" aria-label="${esc(c[0])}">
         <div class="sv-in">
           <div class="sv-f">${f.v(i)}<span class="sv-ic">${ic(i, 26)}</span><b class="sv-name">${esc(c[0])}</b></div>
-          <div class="sv-b"><p>${esc(c[1])}</p>${sp ? `<p class="sv-get">${esc(sp[0])}. ${esc(sp[1])}.</p>` : ""}${cs ? `<a href="case.html?c=${esc(cs.slug)}">See it in ${esc(cs.title.replace(/\.$/, ""))} →</a>` : ""}</div>
+          <div class="sv-b"><p>${esc(c[1])}</p>${sp ? `<p class="sv-get">${esc(sp[0])}. ${esc(sp[1])}.</p>` : ""}${cs ? `<a href="case.html?c=${esc(cs.slug)}">See it in ${esc(cs.title.replace(/\.$/, ""))}&nbsp;→</a>` : ""}</div>
         </div></div>`;
     }).join("");
     const tiles = [...grid.children], pin = grid.closest(".sv-pin");
@@ -34,12 +34,13 @@
       const r = pin.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
       const p = reduce || innerWidth <= 860 ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.45 - r.top) / (span * 0.9 + innerHeight * 0.45)));
       const n = p * (tiles.length + 0.4);
-      tiles.forEach((t, i) => t.classList.toggle("on", n > i + 0.15));
+      tiles.forEach((t, i) => { const on = n > i + 0.15; if (on !== t.classList.contains("on")) { t.classList.toggle("on", on); if (on && window.sfSound && sfSound.pop) sfSound.pop(i); } });
       document.body.classList.toggle("sv-on", r.top < innerHeight * 0.4 && r.bottom > innerHeight * 0.6);   // the showreel chip steps aside while the grid is up
     }
     let raf = 0;
     addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }, { passive: true });
     addEventListener("resize", paint); paint();
+    tiles.forEach(t => t.addEventListener("pointerenter", () => { if (t.classList.contains("on") && window.sfSound && sfSound.flip) sfSound.flip(); }));
     /* touch: tap flips a tile, tap again (or another tile) flips it back */
     if (matchMedia("(hover: none)").matches) grid.addEventListener("click", e => { const t = e.target.closest(".sv-tile"); if (!t || e.target.closest("a")) return; tiles.forEach(x => x.classList.toggle("flip", x === t && !t.classList.contains("flip"))); });
   }

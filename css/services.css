@@ -48,3 +48,16 @@ body.sv-on .reel-chip { opacity: 0 !important; pointer-events: none !important; 
 @media (max-width: 860px) { .sv-pin { height: auto; } .sv-stage { position: static; height: auto; padding: 24px 0 40px; } .sv-grid { --R: 28px; height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-template-areas: none; grid-auto-rows: 190px; } .sv-tile:nth-child(n) { grid-area: auto; } .sv-tile:nth-child(2), .sv-tile:nth-child(7) { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .sv-pin { height: auto; } .sv-stage { position: static; height: auto; } .sv-grid { height: 640px; } .sv-tile, .sv-in { transition: none; } .sv-img, .sv-rings, .sv-mo i { animation: none; } }
 .sv-tile:nth-child(4) .sv-f { align-items: flex-end; text-align: right; } .sv-tile:nth-child(4) .sv-b { padding-right: clamp(40px, 4vw, 64px); }
+
+/* 16 Dec: every corner the same, no rings, one heading size, the back reads as bold line + regular line, link pinned to the bottom on one line */
+.sv-tile:nth-child(n), .sv-tile:nth-child(n) .sv-b { --rad: var(--r); border-radius: var(--r); }
+.sv-tile:nth-child(n) .sv-f { border-radius: var(--r); }
+.sv-rings { display: none; }
+.sv-tile:nth-child(n) .sv-name { font-size: clamp(1.05rem, 1.6vw, 1.75rem); }
+.sv-tile:nth-child(4) .sv-f { align-items: flex-start; text-align: left; } .sv-tile:nth-child(4) .sv-b { padding-right: clamp(16px, 1.6vw, 26px); }
+.sv-tile:nth-child(5) .sv-ic { left: clamp(16px, 1.6vw, 26px); right: auto; }
+.sv-b { justify-content: center; align-items: flex-start; text-align: left; padding-bottom: clamp(44px, 3.6vw, 58px); }
+.sv-tile:nth-child(n) .sv-b p { font-size: clamp(0.78rem, 0.92vw, 0.95rem); max-width: 30em; }
+.sv-b p:first-child { font-weight: 700; color: #0b0b0a; }
+.sv-b .sv-get { font-weight: 400; color: rgba(11, 11, 10, 0.62); }
+.sv-b a { position: absolute; left: clamp(16px, 1.6vw, 26px); right: clamp(16px, 1.6vw, 26px); bottom: clamp(16px, 1.6vw, 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.66rem, 0.78vw, 0.84rem); }

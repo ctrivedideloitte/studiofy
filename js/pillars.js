@@ -13,14 +13,22 @@
   const pillars = (SF.pillars || [1, 2, 3, 4, 5, 6].map(i => ["Pillar name", "One line about this pillar goes here. Dummy text."])).map(c => ({ name: c[0], line: c[1], so: c[2] || "", href: c.href || "how-we-work.html" }));
   const arrow = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h10M7 2l4 4-4 4"/></svg>';
 
+  /* a picture waits behind every pillar: it comes up on hover, and the pillar leans towards the pointer. Stand-in pictures until each pillar has its own image or film */
+  const PIMG = ["assets/photos/who-1.jpg", "assets/photos/ritual-1.jpg", "assets/photos/who-2.jpg", "assets/photos/ritual-2.jpg", "assets/photos/who-3.jpg", "assets/photos/ritual-3.jpg"];
   host.innerHTML = pillars.map((p, i) => {
     const sp = p.name.indexOf(" "), a = sp > 0 ? p.name.slice(0, sp) : p.name, b = sp > 0 ? p.name.slice(sp + 1) : "";
-    return `<article class="pl-col" style="--i:${i}">
+    return `<article class="pl-col" style="--i:${i}" data-href="${esc(p.href)}">
+      <img class="pl-bg" src="${PIMG[i % PIMG.length]}" alt="" loading="lazy" decoding="async">
       <span class="pl-n">${String(i + 1).padStart(2, "0")}</span><span class="pl-line" aria-hidden="true"></span>
       <div class="pl-foot"><h3><span>${esc(a)}</span>${b ? `<em>${esc(b)}</em>` : ""}</h3><p class="pl-q">${esc(p.line)}</p>${p.so ? `<p class="pl-so">${esc(p.so)}</p>` : ""}
       <a class="pl-cta" href="${esc(p.href)}">Explore pillar ${arrow}</a></div></article>`;
   }).join("");
   const cols = [...host.children], n = cols.length;
+  if (!reduce && matchMedia("(hover: hover)").matches) cols.forEach(c => {
+    c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width - 0.5, fy = (e.clientY - r.top) / r.height - 0.5; c.style.setProperty("--ry", (fx * 14).toFixed(2) + "deg"); c.style.setProperty("--rx", (-fy * 5).toFixed(2) + "deg"); });
+    c.addEventListener("pointerleave", () => { c.style.setProperty("--ry", "0deg"); c.style.setProperty("--rx", "0deg"); });
+  });
+  cols.forEach(c => c.addEventListener("click", e => { if (!e.target.closest("a")) location.href = c.dataset.href; }));
 
   let maxH = 0, minH = 0;
   function measure() {
