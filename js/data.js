@@ -151,17 +151,18 @@ window.SF = (function () {
   /* The numbers the site tells, in ONE place: the home page ("The studio, counted") and About ("at a glance") both read from here, so they cannot drift apart.
      Sources (content prototype, 16 Dec 2026): designers from the USI Design 2025 deck (it says 247+; the site rounds to the 250+ used on the home page);
      engagements and brands from the "Twelve years of the studio" page; proposals and industries from DDHub Client Proposals, 15 Dec 2026; cities and 2013 from the Studio deck. */
-  const stats = [["250+", "designers"], ["268", "client proposals"], ["200+", "active engagements"], ["100+", "brands served"], ["14", "industries"], ["7", "studios, one team"], ["7", "cities"], ["6", "design skills"]];
-  const glance = [["250+", "designers", "lime"], ["200+", "active engagements", "cyan"], ["100+", "brands served", "ink"], ["268", "client proposals, tagged across six sectors", "line"], ["14", "industries", "cyan"], ["7", "cities", "lime"], ["7", "studios, seven identities", "line"], ["2013", "the year we started", "paper"]];
+  /* 2026 figures supplied on 16 Dec: 416,219 hours billed by designers, 160 unique clients (these replace "100+ brands served" and the second "7"). */
+  const stats = [["250+", "designers"], ["416,219", "hours billed by designers in 2026"], ["268", "client proposals"], ["200+", "active engagements"], ["160", "clients in 2026"], ["14", "industries"], ["7", "studios, one team"], ["6", "design skills"]];
+  const glance = [["250+", "designers", "lime"], ["160", "clients in 2026", "cyan"], ["200+", "active engagements", "ink"], ["416,219", "hours billed by designers in 2026", "line"], ["14", "industries", "cyan"], ["268", "client proposals", "lime"], ["7", "studios, seven identities", "line"], ["2013", "the year we started", "paper"]];
 
   // The six pillars (from the pillars board, Dec 2026): [name, the business concern it answers, what it does for the business]
-  const pillars = [
-    ["Art of the possible", "How do I open a conversation beyond the work we already do?", "Create a broader opportunity"],
-    ["Human insight", "Are we committing money and effort to the right problem?", "Improve the investment decision"],
-    ["Shared vision", "Our stakeholders support transformation, but want different things.", "Secure a shared commitment"],
-    ["Transformation roadmap", "We have a platform plan. What will each phase change for the business?", "Prioritise the transformation"],
-    ["Product & service design", "Will the solution work in practice without costly changes later?", "Protect delivery margin and value"],
-    ["Future of service", "How do we improve service without continually adding effort and cost?", "Improve service economics"]
+const pillars = [   // the same six as the service catalogue, in the same order: [name, the business concern, the business so-what]
+    ["Uncover value through human insight", "Are we committing money and effort to the right problem?", "Improve the investment decision"],
+    ["Make the future tangible", "How do I open a conversation beyond the work we already do?", "Create a broader opportunity"],
+    ["Connect the experience across the enterprise", "We have a platform plan. What will each phase change for the business?", "Prioritise the transformation"],
+    ["Design the human role in AI", "How do we improve service without continually adding effort and cost?", "Improve service economics"],
+    ["Make experience quality measurable", "The demo looks good. Where will people struggle when it is used?", "Find and prioritise gaps in use"],
+    ["Scale the experience advantage", "Will the solution work in practice without costly changes later?", "Protect delivery margin and value"]
   ];
   const summit = { state: "before", city: "Hyderabad", when: "29–30 January 2027", line: "250 designers, every studio, two days of talks, crits and work on the wall." };
 

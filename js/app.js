@@ -104,18 +104,19 @@
   const studioHref = s => `about.html#studio-${s.slug}`;   // the separate studio pages are gone: each studio now has its place in About
 
   /* ---------- chrome ---------- */
-  const links = [["work.html", "Work", "work"], ["how-we-work.html", "How we work", "how"], ["service-catalogue.html", "Service catalogue", "service"], ["skills.html", "Skills catalogue", "skills"], ["news.html", "News & events", "news"], ["about.html", "About", "about"]];
+  /* the menu, as in the IA of 16 Dec: Home, About, Work, Service catalogue, Crafts, News & events. How we work is shelved: the page is still in the folder, nothing links to it. */
+  const links = [["about.html", "About", "about"], ["work.html", "Work", "work"], ["service-catalogue.html", "Service catalogue", "service"], ["skills.html", "Crafts", "skills"], ["news.html", "News & events", "news"]];
   const navKey = { case: "work", event: "news", article: "news" }[page] || page;
   const cur = k => (k === navKey ? ' aria-current="page"' : "");
   document.body.insertAdjacentHTML("afterbegin", `
     <a class="skip" href="#main">Skip to content</a>
     <header class="header ${page === "home" ? "hide" : ""}" id="hdr"><div class="bar">
-      <nav class="nav" aria-label="Main"><a href="index.html"${cur("home")}>Experience Design</a>${links.map(l => `<a href="${l[0]}"${cur(l[2])}>${l[1]}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Main"><a class="nav-logo" href="index.html" aria-label="Studiofy, home"><img src="assets/logo-word-white.png" alt="Studiofy" width="76" height="20"></a><a href="index.html"${cur("home")}>Home</a>${links.map(l => `<a href="${l[0]}"${cur(l[2])}>${l[1]}</a>`).join("")}</nav>
       <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mmenu">Menu</button>
     </div></header>
     <div class="mobile-menu" id="mmenu" aria-hidden="true">
       <nav aria-label="Mobile">${links.map(l => `<a class="big" href="${l[0]}"${cur(l[2])}>${l[1]}</a>`).join("")}</nav>
-      <p class="small">Experience Design · Deloitte India</p>
+      <p class="small">Studiofy · Deloitte India</p>
     </div>`);
   const mm = $("#mmenu"), mb = $("#menuBtn");
   mb.addEventListener("click", () => { const o = !mm.classList.contains("open"); mm.classList.toggle("open", o); mb.setAttribute("aria-expanded", o); mb.textContent = o ? "Close" : "Menu"; mm.setAttribute("aria-hidden", !o); document.body.classList.toggle("lock", o); });
@@ -172,11 +173,11 @@
   if (slot) slot.outerHTML = `
     <footer class="footer">
       <div class="footer-panel">
-        <div class="stack" style="--gap:1.6rem"><span class="foot-word">Experience Design</span><p class="fine">The design studio inside Deloitte India. 250+ designers, doing it every day.</p></div>
+        <div class="stack" style="--gap:1.6rem"><img class="foot-logo" src="assets/logo-word-black.png" alt="Studiofy" width="189" height="50"><p class="fine">The design studio inside Deloitte India. 250+ designers, doing it every day.</p></div>
         <nav aria-label="Footer">${links.map(l => `<a href="${l[0]}">${l[1]}.</a>`).join("")}</nav>
         
       </div>
-      <div class="footer-bottom"><span>© Experience Design · Deloitte India. Draft.</span><span>A studio inside Deloitte India.</span></div>
+      <div class="footer-bottom"><span>© Studiofy · Deloitte India. Draft.</span><span>A studio inside Deloitte India.</span></div>
     </footer>`;
 
   /* studio-road rail (Route 66 pattern) */
@@ -974,7 +975,7 @@
   R.summitCard = el => { el.innerHTML = summitCard(SF.summit); };
   R.homeNews = el => {
     const sm = SF.summit;
-    el.innerHTML = `${summitCard(sm)}
+    el.innerHTML = `
       <div style="margin-top:clamp(28px,4vw,56px)">${SF.posts.filter(p => p.type !== "Event").slice(0, 3).map(postHTML).join("")}</div>`;
   };
 
@@ -1102,7 +1103,7 @@
   R.case = el => {
     /* One skeleton, many skins: the page is laid out the same for every project, and dressed in that project's own design system (css/case.css, SF.cases[].skin / .ds). */
     const c = caseBy(qs.get("c")) || SF.cases[0], s = studioBy(c.studio), idx = SF.cases.indexOf(c), nx = SF.cases[(idx + 1) % SF.cases.length], ds = c.ds || {};
-    document.title = `${c.title} — Experience Design`;
+    document.title = `${c.title} — Studiofy`;
     document.documentElement.dataset.cs = c.skin || "site";
     const n2 = i => String(i).padStart(2, "0"), roles = String(c.team || "").split(",").map(r => r.trim()).filter(Boolean);
     /* the numbers, drawn. ["bars", before, after] two bars to scale; ["ring", percent]; ["dots", count] */
@@ -1141,7 +1142,7 @@
   /* Studio page */
   R.studio = el => {
     const s = studioBy(qs.get("s")) || SF.studios[0], i = SF.studios.indexOf(s), nx = SF.studios[(i + 1) % SF.studios.length];
-    document.title = `${s.name} studio — Experience Design`;
+    document.title = `${s.name} studio — Studiofy`;
     const myCases = SF.cases.filter(c => c.studio === s.slug), myPosts = SF.posts.filter(p => p.studio === s.slug);
     const crew = Array.from({ length: Math.min(s.count, 24) }, (_, k) => ({ d: SF.disciplines[k % 9], k }));
     el.innerHTML = `
@@ -1190,7 +1191,7 @@
   /* Article page */
   R.article = el => {
     const p = SF.posts.find(x => x.slug === qs.get("a")) || SF.posts[0], s = studioBy(p.studio);
-    document.title = `${p.title} — Experience Design`;
+    document.title = `${p.title} — Studiofy`;
     el.innerHTML = `
     <section class="page-head" style="padding-bottom:30px"><p class="crumbs" style="position:static;margin-bottom:28px"><a href="news.html">News & events</a> ${I.arrow} <span>${p.type}</span></p>
       <h1 class="display split" style="font-size:clamp(3rem,9vw,9.4rem);max-width:13ch">${esc(p.title)}</h1>

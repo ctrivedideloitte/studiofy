@@ -15,9 +15,9 @@
   const el = document.createElement("div");
   el.id = "opener"; el.setAttribute("aria-hidden", "true");
   const word = document.createElement("div"); word.className = "op-word";
-  word.innerHTML = [..."Experience Summit"].map(ch => `<span>${ch === " " ? "&nbsp;" : ch}</span>`).join("");
+  word.innerHTML = [..."Studiofy"].map(ch => `<span>${ch === " " ? "&nbsp;" : ch}</span>`).join("");
   const track = document.createElement("div"); track.className = "op-track";
-  const links = [["work.html", "Work"], ["how-we-work.html", "How we work"], ["news.html", "News & events"], ["about.html", "About"]];
+  const links = [["about.html", "About"], ["work.html", "Work"], ["service-catalogue.html", "Service catalogue"], ["skills.html", "Crafts"], ["news.html", "News & events"]];
   const bar = document.createElement("div"); bar.className = "op-bar";
   bar.innerHTML = `<a class="op-home" href="index.html" aria-label="Studiofy home"><img src="${LOGO}" alt="Studiofy"></a><nav aria-label="Main">${links.map(l => `<a href="${l[0]}">${l[1]}</a>`).join("")}</nav>`;
   el.append(word, track, bar);
@@ -27,7 +27,7 @@
   /* as in the Figma frame (14:27): the summit leads, set larger (20px bold over the city), then "One team. / One creative practice." with the second line bold.
      The summit is what sits dead centre once the word has shrunk into it. */
   /* the &more band: its mark, the summit name in spaced capitals, a rule, the dates and the city; then the team line */
-  const unitHTML = () => `<div class="op-unit"><div class="op-col op-in op-logo op-sum"><img class="op-amp" src="assets/andmore/logo-black.png" alt="&amp;more"><b>Experience Summit</b><i></i><span>${summit.when} · ${summit.city}</span></div><div class="op-col op-in op-team"><span>One team.</span><b>One creative practice.</b></div></div>`;
+  const unitHTML = () => `<div class="op-unit"><div class="op-col op-in op-logo op-sum"><img class="op-amp op-sf" src="assets/logo-word-black.png" alt="Studiofy"></div><div class="op-col op-in op-team"><span>One team.</span><b>One creative practice.</b></div></div>`;
 
   /* lay the line out: enough units to cover the screen twice, so it can loop */
   let introOn = false, groupW = 0, x = 0, speed = 0, running = false, last = 0;

@@ -22,6 +22,8 @@
     hire: ["Lateral hires", "Hot shops", "Engineering schools", "Design schools"],
     /* Where the work sits. Source: DDHub, Client Proposals, 268 results, 15 Dec 2026. One proposal can carry several tags, so totals overlap. */
     explorer: { total: 268, source: "Counts are across the 268 client proposals. One proposal can carry several tags, so counts overlap.", cuts: [
+      /* Billed hours by designers in 2026, by industry (supplied 16 Dec 2026): 416,219 hours in all. */
+      { label: "Hours, 2026", total: 416219, noun: "hours billed in 2026", source: "Hours billed by designers in 2026, by industry: 416,219 in all, for 160 unique clients.", nodes: [["Life Sciences & Health Care", 132336], ["Internal", 99718], ["Government & Public Services", 49231], ["Consumer", 44381], ["Financial Services", 36669], ["Technology, Media & Telecom", 34843], ["Energy, Resources & Industrials", 16605], ["Other", 2437]] },
       { label: "Industry", nodes: [
         ["Consumer", 76, [["Automotive", 14], ["Retail Consumer Products", 26], ["Retail, Wholesale & Distribution", 18], ["Transportation, Hospitality & Services", 17]]],
         ["Financial Services", 53, [["Banking & Capital Markets", 31], ["Insurance", 7]]],
@@ -109,10 +111,12 @@
     return enclose(arr);
   }
   let cutIdx = 0, flat = [];
+  const fmt = n => n.toLocaleString("en-IN").length > 6 ? n.toLocaleString("en-US") : n.toLocaleString("en-US"), short = n => n >= 1000 ? Math.round(n / 1000) + "K" : String(n);
   function select(nd) {
     flat.forEach(m => { m.el.classList.toggle("sel", m === nd); m.el.classList.toggle("kin", !!(nd.kids && m.parent === nd)); m.row.classList.toggle("sel", m === nd); });
     const more = nd.parent ? ` Part of ${nd.parent.name} (${nd.parent.count}).` : nd.kids ? ` Holds ${nd.kids.length} smaller ${nd.kids.length === 1 ? "bucket" : "buckets"}.` : "";
-    read.innerHTML = `<b>${esc(nd.name)}</b> · ${nd.count} of ${E.total} proposals.${esc(more)}`;
+    const cut = E.cuts[cutIdx], tot = cut.total || E.total;
+    read.innerHTML = `<b>${esc(nd.name)}</b> · ${fmt(nd.count)} of ${fmt(tot)} ${cut.noun || "proposals"}${cut.total ? ` (${Math.round(nd.count / tot * 100)}%)` : ""}.${esc(more)}`;
   }
   function draw() {
     const cut = E.cuts[cutIdx]; svg.replaceChildren(); legend.replaceChildren(); flat = [];
@@ -121,15 +125,15 @@
     const mk = (nd, x, y, cls, i) => {
       const r = nd.r * s, gr = sv("g", { class: "ab-b " + cls }), c = sv("circle", { cx: x * s, cy: y * s, r }); gr.append(c);
       if (!reduce) c.animate([{ transform: "scale(0)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 700, delay: i * 28, easing: "cubic-bezier(0.3,1.5,0.4,1)", fill: "backwards" }), c.style.transformOrigin = `${x * s}px ${y * s}px`;
-      if (cls !== "parent" && r >= 1.4) { const t = sv("text", { x: x * s, y: y * s }); t.textContent = nd.count; t.style.fontSize = Math.max(1.8, Math.min(r * 0.62, 6)) + "px"; gr.append(t); }
+      if (cls !== "parent" && r >= 1.4) { const t = sv("text", { x: x * s, y: y * s }); t.textContent = short(nd.count); t.style.fontSize = Math.max(1.8, Math.min(r * 0.62, 6)) + "px"; gr.append(t); }
       nd.el = gr; flat.push(nd); gr.addEventListener("click", () => select(nd)); gr.addEventListener("mouseenter", () => select(nd)); return gr;
     };
     let i = 0;
     top.forEach(nd => { g.append(mk(nd, nd.x, nd.y, nd.kids ? "parent" : "flat", i++)); if (nd.kids) nd.kids.forEach(c => g.append(mk(c, nd.x + c.x, nd.y + c.y, "child", i++))); });
-    const row = (nd, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.innerHTML = `<span>${esc(nd.name)}</span><span class="n">${nd.count}</span>`; nd.row = b; b.addEventListener("click", () => select(nd)); b.addEventListener("mouseenter", () => select(nd)); legend.append(b); };
+    const row = (nd, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.innerHTML = `<span>${esc(nd.name)}</span><span class="n">${fmt(nd.count)}</span>`; nd.row = b; b.addEventListener("click", () => select(nd)); b.addEventListener("mouseenter", () => select(nd)); legend.append(b); };
     const sorted = [...top].sort((a, b) => b.count - a.count);
     sorted.forEach(nd => { row(nd, "p"); if (nd.kids) [...nd.kids].sort((a, b) => b.count - a.count).forEach(c => row(c, "c")); });
-    $("#abSrc").textContent = (cut.note ? cut.note + " " : "") + E.source;
+    $("#abSrc").textContent = (cut.note ? cut.note + " " : "") + (cut.source || E.source);
     select(sorted[0]);
   }
   E.cuts.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.label; b.setAttribute("aria-pressed", String(i === 0)); b.addEventListener("click", () => { cutIdx = i; [...seg.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); draw(); }); seg.append(b); });
