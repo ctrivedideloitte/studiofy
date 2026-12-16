@@ -104,7 +104,7 @@
   const studioHref = s => `about.html#studio-${s.slug}`;   // the separate studio pages are gone: each studio now has its place in About
 
   /* ---------- chrome ---------- */
-  const links = [["work.html", "Work", "work"], ["how-we-work.html", "How we work", "how"], ["news.html", "News & events", "news"], ["about.html", "About", "about"]];
+  const links = [["work.html", "Work", "work"], ["how-we-work.html", "How we work", "how"], ["service-catalogue.html", "Service catalogue", "service"], ["news.html", "News & events", "news"], ["about.html", "About", "about"]];
   const navKey = { case: "work", event: "news", article: "news" }[page] || page;
   const cur = k => (k === navKey ? ' aria-current="page"' : "");
   document.body.insertAdjacentHTML("afterbegin", `
@@ -1343,12 +1343,12 @@
   window.__sfChipVideo = chipVideo;
   reelProbe.then(ok => {
     if (!ok) return;
-    chipVideo.muted = true; chipVideo.src = "assets/showreel.mp4";
+    chipVideo.muted = true; chipVideo.src = "assets/showreel-sm.mp4";   /* the corner chip is small, so it plays a small copy of the reel */
     chipVideo.addEventListener("loadeddata", () => { chipVideo.hidden = false; chip.classList.add("has-video"); if (!reduce) chipVideo.play().catch(() => {}); }, { once: true });
     chipVideo.load();
   });
   document.addEventListener("visibilitychange", () => { if (reduce) return; if (document.hidden) chipVideo.pause(); else if (chip.classList.contains("has-video") && !document.body.classList.contains("lock")) chipVideo.play().catch(() => {}); });
-  new MutationObserver(() => { if (reduce || !chip.classList.contains("has-video")) return; if (document.body.classList.contains("lock")) chipVideo.pause(); else chipVideo.play().catch(() => {}); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => { if (reduce || !chip.classList.contains("has-video")) return; if (document.body.classList.contains("lock") || document.body.classList.contains("in-stat") || document.body.classList.contains("in-trip")) chipVideo.pause(); else chipVideo.play().catch(() => {}); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   let lastFocus = null;
   function openReel() {
     lastFocus = document.activeElement;

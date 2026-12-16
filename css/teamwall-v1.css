@@ -1,0 +1,34 @@
+/* The team (home, js/teamwall.js). Two steps: the "250" sign, then a zoom into a scattered wall you can drag any way. Hover any bubble to flip it. */
+.tw-sec { position: relative; height: 200vh; height: 200svh; background: var(--ink, #0b0b0a); color: #fff; }
+.tw-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.tw-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.tw-head { position: absolute; left: 2.986vw; top: clamp(70px, 9vh, 110px); z-index: 300; pointer-events: none; }
+.tw-title { margin: 0; font: 700 clamp(2.6rem, 6.944vw, 8rem)/1 var(--font); letter-spacing: -0.035em; text-shadow: 0 2px 24px rgba(11, 11, 10, 0.6); }
+.tw-dot { color: var(--cyan, #33f0ff); }
+.tw-hint { position: absolute; left: 2.986vw; bottom: clamp(24px, 5vh, 48px); margin: 0; z-index: 300; font: 500 15px/1.3 var(--font); color: rgba(255, 255, 255, 0.72); opacity: 0; transition: opacity 400ms ease; pointer-events: none; }
+.tw-sticky.is-sign .tw-hint, .tw-sticky.is-wall .tw-hint { opacity: 1; }
+.tw-hint .h-wall, .tw-sticky.is-wall .tw-hint .h-sign { display: none; }
+.tw-sticky.is-wall .tw-hint .h-wall { display: inline; }
+.tw-sticky.is-wall .tw-field { cursor: grab; touch-action: none; }
+.tw-sticky.is-drag .tw-field, .tw-sticky.is-drag .tw-b { cursor: grabbing; }
+
+.tw-field { position: absolute; inset: 0; z-index: 1; }
+.tw-b { position: absolute; left: 0; top: 0; border-radius: 50%; cursor: pointer; will-change: transform; outline: none; }
+/* a bubble is flat (one layer) until it is opened; only an opened or closing bubble gets the 3D flip, so 250 bubbles do not become 1300 layers */
+.tw-in { position: absolute; inset: 0; transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tw-b.on .tw-in, .tw-b.fl .tw-in { transform-style: preserve-3d; }
+.tw-f, .tw-k { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.tw-b.on .tw-f, .tw-b.fl .tw-f, .tw-b.on .tw-k, .tw-b.fl .tw-k { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.tw-k { display: none; transform: rotateY(180deg); background: #2a2a2a; }
+.tw-b.on .tw-k, .tw-b.fl .tw-k { display: block; }
+.tw-b.on { z-index: 1000 !important; }
+.tw-b.on .tw-in { transform: scale(var(--bs, 2.6)) rotateY(180deg); }
+.tw-b:focus-visible .tw-in { box-shadow: 0 0 0 3px var(--lime, #c6f31e); border-radius: 50%; }
+.tw-sticky.is-moving .tw-b { cursor: default; }
+/* name under the open bubble, kept at a fixed reading size whatever the bubble's scale */
+.tw-name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, calc(var(--bs, 2.6) * 50% + 10px)) scale(var(--is, 1)); transform-origin: 50% 0; white-space: nowrap; text-align: center; font: 500 13px/1.35 var(--font); color: #fff; background: rgba(11, 11, 10, 0.88); padding: 6px 12px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+.tw-name b { display: block; font-weight: 700; }
+.tw-b.on .tw-name { opacity: 1; transition-delay: 180ms; }
+
+@media (max-width: 860px) { .tw-sec { height: 200svh; } .tw-head { left: 20px; top: 76px; }  }
+@media (prefers-reduced-motion: reduce) { .tw-in, .tw-name, .tw-hint { transition: none; } }

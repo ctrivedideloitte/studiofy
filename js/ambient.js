@@ -12,22 +12,25 @@
 
   /* ---------- the button ---------- */
   const css = document.createElement("style");
-  css.textContent = `.snd{position:fixed;z-index:101;left:var(--gutter,24px);top:20px;height:44px;padding:0 16px 0 14px;display:inline-flex;align-items:center;gap:10px;border-radius:99px;color:#fff;background:rgba(11,11,10,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:600 .82rem var(--font,"Inter Tight",system-ui,sans-serif);letter-spacing:.01em;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s,transform .4s cubic-bezier(.2,.8,.2,1),opacity .4s}
+  css.textContent = `.snd{position:fixed;z-index:101;left:var(--gutter,24px);top:20px;height:44px;padding:0 16px 0 14px;display:inline-flex;align-items:center;gap:10px;border-radius:99px;color:#fff;background:rgba(11,11,10,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:600 .82rem var(--font,"Inter Tight",system-ui,sans-serif);letter-spacing:.01em;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s,transform .4s cubic-bezier(.2,.8,.2,1),opacity .4s}
 .snd:hover{background:var(--lime,#c6f31e);color:#0b0b0a;box-shadow:none}.snd:active{transform:scale(.96)}
 .snd i{display:flex;align-items:flex-end;gap:2.5px;width:16px;height:14px}.snd i b{flex:1;height:100%;background:currentColor;border-radius:2px;transform-origin:50% 100%;transform:scaleY(.2);transition:transform .4s}
-.snd.on i b{animation:sndb 1.3s ease-in-out infinite}.snd.on i b:nth-child(2){animation-delay:-.45s}.snd.on i b:nth-child(3){animation-delay:-.9s}.snd.on i b:nth-child(4){animation-delay:-.2s}
+.snd.on i b{transform:scaleY(.55)}.snd.on i b:nth-child(2){transform:scaleY(.95)}.snd.on i b:nth-child(3){transform:scaleY(.7)}.snd.on i b:nth-child(4){transform:scaleY(.4)}
+.snd.pulse i b,.snd.on:hover i b{animation:sndb 1.3s ease-in-out infinite}.snd.pulse i b:nth-child(2),.snd.on:hover i b:nth-child(2){animation-delay:-.45s}.snd.pulse i b:nth-child(3),.snd.on:hover i b:nth-child(3){animation-delay:-.9s}.snd.pulse i b:nth-child(4),.snd.on:hover i b:nth-child(4){animation-delay:-.2s}
 .snd.off i b{transform:scaleY(.2)}
 @keyframes sndb{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 .snd.hush{opacity:0;pointer-events:none;transform:translateY(-8px)}
 @media (max-width:860px){.snd{top:auto;bottom:14px;left:14px;height:46px;padding:0 15px}.snd span{display:none}.snd.hush{transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){.snd.on i b{animation:none;transform:scaleY(.7)}}`;
+@media (prefers-reduced-motion:reduce){.snd i b{animation:none!important}}`;
   document.head.appendChild(css);
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "snd"; btn.innerHTML = `<i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span></span>`;
   const label = btn.querySelector("span");
   document.body.appendChild(btn);
   function paint() { btn.classList.toggle("on", want); btn.classList.toggle("off", !want); btn.setAttribute("aria-pressed", String(want)); btn.setAttribute("aria-label", want ? "Background music is on. Turn it off" : "Background music is off. Turn it on"); label.textContent = want ? "Sound on" : "Sound off"; }
-  paint();
+  let pulseT = 0;
+  const pulse = () => { btn.classList.add("pulse"); clearTimeout(pulseT); pulseT = setTimeout(() => btn.classList.remove("pulse"), 4000); };
+  paint(); if (want) pulse();
 
   /* ---------- the music ---------- */
   const note = (n) => 440 * Math.pow(2, (n - 69) / 12);                      // MIDI number to Hz
@@ -41,12 +44,12 @@
     return b;
   }
   function build() {
-    ctx = new AC();
+    try { ctx = new AC({ latencyHint: "playback", sampleRate: 24000 }); } catch (e) { ctx = new AC(); }       // light on the processor: the pad is soft, it needs no more than this
     master = ctx.createGain(); master.gain.value = 0;
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 3;
     master.connect(comp); comp.connect(ctx.destination);
     const dry = ctx.createGain(); dry.gain.value = 0.55; dry.connect(master);
-    const verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 6, 2.6);
+    const verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 2.4, 3.2);                           // a short tail: the reverb is the costliest part of the sound
     const wet = ctx.createGain(); wet.gain.value = 0.5; verb.connect(wet); wet.connect(master);
     bus = ctx.createGain(); bus.connect(dry); bus.connect(verb);
     /* the warmth: everything passes a low filter that slowly opens and closes */
@@ -55,11 +58,11 @@
     ctx._pad = lp;
   }
   function chord(i, t0) {
-    const notes = CHORDS[i % CHORDS.length];
+    const all = CHORDS[i % CHORDS.length], notes = [all[0], all[2], all[3], all[5]];   // four voices a chord, two oscillators each
     notes.forEach((m, k) => {
-      [["sine", 0], ["triangle", 7], ["sine", -6]].forEach(([type, cents]) => {
+      [["sine", 0], ["sine", 7]].forEach(([type, cents]) => {
         const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = note(m); o.detune.value = cents + (Math.random() - 0.5) * 4;
-        const peak = (type === "triangle" ? 0.012 : 0.03) * (k === 0 ? 1.3 : 1), a = 5 + Math.random() * 2, r = 8;
+        const peak = 0.04 * (k === 0 ? 1.3 : 1), a = 5 + Math.random() * 2, r = 8;
         g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + a); g.gain.setValueAtTime(peak, t0 + CHORD_LEN - 1); g.gain.linearRampToValueAtTime(0.0001, t0 + CHORD_LEN + r);
         o.connect(g); g.connect(ctx._pad); o.start(t0); o.stop(t0 + CHORD_LEN + r + 0.2);
       });
@@ -82,7 +85,9 @@
   function level() {
     if (!ctx || !master) return;
     const v = want && !duck && !document.hidden ? LEVEL : 0, t = ctx.currentTime;
+    if (v && ctx.state === "suspended") ctx.resume().then(() => { schedule(); level(); });
     master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(v, t + (v ? 3.2 : 1.2));
+    if (!v) { clearTimeout(level._t); level._t = setTimeout(() => { if (ctx.state === "running" && !(want && !duck && !document.hidden)) ctx.suspend(); }, 1500); }   // faded out: stop the processing
   }
   function start() {
     if (started) { if (ctx && ctx.state === "suspended" && want) ctx.resume().then(() => { schedule(); level(); }); else level(); return; }
@@ -137,7 +142,7 @@
   addEventListener("pointerdown", first, true); addEventListener("keydown", first, true); addEventListener("touchend", first, true);
   btn.addEventListener("click", e => {
     e.stopPropagation(); want = !want; try { localStorage.setItem(KEY, want ? "1" : "0"); } catch (er) {}
-    paint(); if (want) start(); else level();
+    paint(); if (want) { pulse(); start(); } else level();
   });
   document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) { level(); setTimeout(() => { if (document.hidden && ctx.state === "running") ctx.suspend(); }, 1400); } else if (want) { ctx.resume().then(() => { schedule(); level(); }); } });
   /* the showreel has its own sound: the music steps aside while it is open, and the button tucks away */

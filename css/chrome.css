@@ -1,0 +1,29 @@
+/* The header, menu, sound toggle and footer wordmark exactly as on the home page, for every other page.
+   (The home page gets the same rules from css/pass4.css and css/build.css; change them there and here together.) */
+.bar .brand { display: none; }
+.bar { padding: 0 8px; }
+.bar .nav { margin-left: 0 !important; max-width: none !important; opacity: 1 !important; }
+.bar-dot { display: none !important; }
+.bar .nav a[aria-current="page"] { background: var(--lime); color: var(--ink); }
+@media (min-width: 861px) { .snd { left: auto !important; right: var(--gutter, 24px); } }
+.bookend .sign { font-weight: 700; }
+.foot-word { font: 700 1.5rem/1 var(--font); letter-spacing: -0.03em; }
+.header.hide { transform: none !important; opacity: 1 !important; pointer-events: none; }
+.header .bar { clip-path: inset(0 0 0 0 round 99px); transition: clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease; }
+.header.hide .bar { clip-path: inset(0 50% 0 50% round 99px); opacity: 0; pointer-events: none; }
+.header .bar .nav a { transition: opacity 400ms ease 250ms, color var(--t-quick), background var(--t-quick); }
+.header.hide .bar .nav a { opacity: 0; transition-delay: 0s; }
+.snd { transition: opacity 400ms ease, background-color 200ms ease, color 200ms ease, transform 200ms ease; }
+.snd:hover { background-color: var(--lime, #c6f31e) !important; color: #0b0b0a !important; }
+svg[fill="none"][stroke="currentColor"] { stroke-width: 1.75px; stroke-linecap: round; stroke-linejoin: round; }
+svg[fill="none"][stroke="currentColor"] * { vector-effect: non-scaling-stroke; }
+.bar { background: rgba(38, 38, 36, 0.52) !important; -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 30px rgba(0, 0, 0, 0.28) !important; height: 52px; padding: 0 6px; }
+.bar .nav { gap: 2px; }
+.bar .nav a { padding: 10px 18px; font-size: 0.9rem; font-weight: 500; letter-spacing: -0.005em; color: rgba(255, 255, 255, 0.78); }
+.bar .nav a:hover { color: #fff; background: rgba(255, 255, 255, 0.1) !important; }
+.bar .nav a:active { transform: scale(0.97); }
+.bar .nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.92) !important; color: #0b0b0a !important; font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+.snd { background-color: rgba(38, 38, 36, 0.52) !important; -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.1) !important; }
+@media (prefers-reduced-transparency: reduce) { .bar, .snd { background: #1c1c1a !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+/* service catalogue: its Quick view / Explore switch sat top right, where the sound toggle now is; it takes the left corner instead */
+@media (min-width: 861px) { .pcx-switch { right: auto !important; left: var(--gutter, 24px); } }

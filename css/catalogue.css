@@ -1,0 +1,110 @@
+/* Service catalogue, version A: type only. Seven folds, each its own colour and composition, with a lot of room.
+   No icons, no boxes: just big type, thin rules and space. Every fold says the same things in the same order:
+   the pillar, one line, what we do, what we do in detail (four), what you get, when to engage us. */
+.pc { font-family: var(--font); }
+html.pc-snap { scroll-snap-type: y proximity; }
+.pc-fold { position: relative; min-height: 100vh; min-height: 100svh; display: flex; overflow: hidden; scroll-snap-align: start; padding: clamp(96px, 13svh, 136px) clamp(24px, 6vw, 108px) clamp(28px, 5svh, 56px); }
+.pc-in { position: relative; z-index: 1; width: 100%; display: grid; row-gap: clamp(22px, 5svh, 54px); column-gap: clamp(32px, 6vw, 110px); align-content: space-between; }
+.pc-top { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.pc-top b { font-weight: 700; }
+.pc-title { margin: 0; font-size: min(5.8vw, 10.4svh); font-weight: 700; letter-spacing: -0.04em; line-height: 0.94; }
+.pc-tag { margin: 0; font-size: clamp(1.3rem, min(2.2vw, 4.1svh), 2.4rem); font-weight: 700; letter-spacing: -0.028em; line-height: 1.08; }
+.pc-desc { margin: 0; max-width: 44ch; font-size: clamp(1rem, min(1.2vw, 2.4svh), 1.24rem); line-height: 1.45; opacity: 0.82; }
+.pc-lab { display: block; margin-bottom: 8px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; }
+.cy { color: var(--cyan, #33f0ff); }
+/* the four services: a number, a name, one line, divided by a thin rule */
+.pc-svc { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.pc-svc li { display: grid; gap: 6px; padding: clamp(14px, 2.4svh, 24px) 0; border-top: 1.5px solid currentColor; border-top-color: color-mix(in srgb, currentColor 38%, transparent); }
+.pc-svc i { font-style: normal; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; opacity: 0.55; font-variant-numeric: tabular-nums; }
+.pc-svc b { font-size: clamp(1.1rem, min(1.5vw, 2.8svh), 1.55rem); font-weight: 700; letter-spacing: -0.022em; line-height: 1.1; }
+.pc-svc span { font-size: clamp(0.9rem, min(1vw, 2svh), 1.02rem); line-height: 1.38; opacity: 0.78; max-width: 40ch; }
+/* what you get / when to engage us: two plain paragraphs under a rule */
+.pc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 72px); }
+.pc-two > div { padding-top: clamp(14px, 2.4svh, 22px); border-top: 1.5px solid currentColor; }
+.pc-two p { margin: 0; max-width: 44ch; font-size: clamp(0.94rem, min(1.05vw, 2.1svh), 1.06rem); line-height: 1.42; font-weight: 500; }
+
+/* the side rail */
+.pc-rail { --rc: #fff; position: fixed; right: clamp(12px, 1.6vw, 26px); top: 50%; transform: translateY(-50%); z-index: 60; display: flex; flex-direction: column; gap: 14px; }
+.pc-rail[data-tone="ink"] { --rc: #0b0b0a; }
+.pc-rail a { position: relative; display: block; width: 12px; height: 12px; }
+.pc-rail i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--rc); transition: background 250ms, transform 250ms, border-color 250ms; }
+.pc-rail a.on i { background: var(--rc); transform: scale(1.25); }
+.pc-rail span { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 0.8rem; font-weight: 700; color: var(--rc); opacity: 0; pointer-events: none; transition: opacity 250ms; }
+.pc-rail a:hover span, .pc-rail a:focus-visible span { opacity: 1; }
+
+/* ---------- 01 lime: headline left, the line and the story right, four columns beneath ---------- */
+.f1 { background: var(--lime); color: var(--ink); } .f1 .cy { color: var(--ink); }
+.f1 .pc-in { grid-template-columns: 1fr; }
+.a1-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(32px, 6vw, 110px); align-items: end; } .f1 .pc-title { font-size: min(7.6vw, 13.4svh); }
+.a1-head > div { display: grid; gap: 16px; }
+.f1 .pc-svc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(20px, 2.6vw, 44px); }
+
+/* ---------- 02 dark: the title and the line on the left, the story and a ruled list on the right ---------- */
+.f2 { background: #0b0b0a; color: #fff; }
+.f2 .pc-in { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr auto; }
+.a2-left { display: flex; flex-direction: column; gap: clamp(16px, 3svh, 28px); align-self: center; } .a2-left .pc-tag { color: var(--cyan, #33f0ff); font-size: clamp(1.4rem, min(2.5vw, 4.6svh), 2.8rem); }
+.a2-right { display: grid; gap: clamp(14px, 3svh, 28px); align-self: center; } .f2 .pc-svc, .f7 .pc-svc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(22px, 3vw, 48px); }
+.f2 .pc-two { grid-column: 1 / -1; }
+
+/* ---------- 03 paper: centred, a quiet square ---------- */
+.f3 { background: var(--paper); color: var(--ink); } .f3 .cy { color: #00a8b8; }
+.f3 .pc-in { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+.a3-head { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2svh, 18px); } .a3-head .pc-desc { max-width: 52ch; }
+.f3 .pc-svc li { padding-block: clamp(10px, 1.8svh, 18px); } .f3 .pc-svc { width: min(100%, 980px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 5vw, 80px); text-align: left; }
+.f3 .pc-two { width: min(100%, 980px); text-align: left; }
+
+/* ---------- 04 cyan: a straight line, four stops ---------- */
+.f4 { background: var(--cyan, #33f0ff); color: var(--ink); } .f4 .cy { color: var(--ink); }
+.f4 .pc-in { grid-template-columns: 1fr; }
+.a4-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(32px, 6vw, 110px); align-items: end; } .f4 .pc-title { font-size: min(5.2vw, 9.4svh); } .a4-head > div { display: grid; gap: 14px; }
+.f4 .pc-svc.line { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(20px, 2.6vw, 44px); position: relative; }
+.f4 .pc-svc.line li { border-top: 0; padding-top: 38px; position: relative; }
+.f4 .pc-svc.line::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: var(--ink); }
+.f4 .pc-svc.line li::before { content: ""; position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); }
+.f4 .pc-svc.line i { position: absolute; left: 0; top: 0; width: 24px; height: 24px; display: grid; place-items: center; color: var(--cyan, #33f0ff); opacity: 1; z-index: 1; font-size: 0.7rem; }
+
+/* ---------- 05 grey: the list is the hero, the title sits on the right ---------- */
+.f5 { background: #bcbcb5; color: var(--ink); } .f5 .cy { color: var(--ink); }
+.f5 .pc-in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); grid-template-rows: auto 1fr auto; }
+.a5-left { grid-column: 1; grid-row: 2; align-self: center; } .a5-right { grid-column: 2; grid-row: 2; align-self: center; display: flex; flex-direction: column; gap: clamp(14px, 2.6svh, 24px); }
+.f5 .pc-title { font-size: min(4.8vw, 8.8svh); } .f5 .pc-svc b { font-size: clamp(1.3rem, min(2vw, 3.8svh), 2.1rem); }
+.f5 .pc-two { grid-column: 1 / -1; }
+
+/* ---------- 06 dark: big numbers on the right ---------- */
+.f6 { background: #111110; color: #fff; }
+.f6 .pc-in { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); grid-template-rows: auto 1fr; }
+.a6-left { display: flex; flex-direction: column; gap: clamp(14px, 2.6svh, 24px); align-self: center; } .f6 .pc-title { font-size: min(4.8vw, 8.8svh); } .a6-left .pc-two { margin-top: clamp(8px, 2svh, 24px); grid-template-columns: 1fr; row-gap: clamp(10px, 2svh, 18px); }
+.a6-right { align-self: center; } .f6 .pc-svc li { grid-template-columns: 6ch 1fr; column-gap: 12px; align-items: baseline; padding: clamp(18px, 3.6svh, 34px) 0; }
+.f6 .pc-svc i { grid-row: span 2; font-size: min(3.6vw, 7svh); font-weight: 700; letter-spacing: -0.03em; color: var(--lime); opacity: 1; line-height: 1; }
+.f6 .pc-svc b { font-size: clamp(1.2rem, 1.8vw, 1.8rem); }
+
+/* ---------- 07 white: one lime circle holds the idea, the rest sits quietly beside it ---------- */
+.f7 { background: #fff; color: var(--ink); } .f7 .cy { color: #00a8b8; }
+.f7 .pc-in { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); grid-template-rows: auto 1fr; align-items: center; }
+.a7-circle { justify-self: center; width: min(40vw, 66svh); aspect-ratio: 1; border-radius: 50%; background: var(--lime); display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: clamp(28px, 5.6vw, 84px); } .a7-circle .pc-tag { font-size: clamp(1.4rem, min(2.3vw, 4.3svh), 2.5rem); }
+.a7-right { display: flex; flex-direction: column; gap: clamp(14px, 2.8svh, 26px); } .f7 .pc-title { font-size: min(5vw, 9.2svh); }
+
+@media (min-width: 1001px) and (max-height: 800px) {
+  .pc-fold { padding-top: 80px; } .pc-svc li { padding-block: 10px; } .pc-svc span { font-size: 0.82rem; }
+  .f6 .pc-desc, .f3 .pc-desc { display: none; } .f6 .pc-svc li { padding-block: 12px; }
+}
+@media (max-width: 1000px) {
+  .pc-rail { display: none; }
+  .pc-fold { min-height: 0; padding-top: 92px; padding-bottom: 52px; }
+  .pc-in { row-gap: 30px; }
+  .pc-title, .f1 .pc-title, .f4 .pc-title, .f5 .pc-title, .f6 .pc-title, .f7 .pc-title { font-size: clamp(2.6rem, 12vw, 4.6rem); }
+  .a1-head, .a4-head, .f2 .pc-in, .f5 .pc-in, .f6 .pc-in, .f7 .pc-in { grid-template-columns: 1fr; }
+  .f1 .pc-svc, .f4 .pc-svc.line, .f3 .pc-svc, .f2 .pc-svc, .f7 .pc-svc { grid-template-columns: 1fr; } .f4 .pc-svc.line::before { display: none; }
+  .a5-left, .a5-right { grid-column: 1; grid-row: auto; } .a5-right { order: -1; }
+  .pc-two { grid-template-columns: 1fr; row-gap: 18px; } .f3 .pc-in { text-align: left; justify-items: start; } .a3-head { align-items: flex-start; }
+  .a7-circle { width: min(92vw, 460px); padding: 11vw; }
+}
+@media (prefers-reduced-motion: reduce) { html.pc-snap { scroll-snap-type: none; } }
+
+/* "View all projects": a quiet text link under each pair of project cards, in the panel's own colour */
+.pc-all { display: inline-flex; align-items: center; gap: 8px; justify-self: end; width: max-content; margin: 14px 0 0 auto; padding: 4px 0; color: var(--t, #fff); font: 600 0.92rem/1 var(--font); letter-spacing: -0.005em; border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent); transition: border-color .25s, gap .25s; }
+.pc-all svg { transition: transform .3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pc-all:hover, .pc-all:focus-visible { border-color: var(--ak, var(--lime, #c6f31e)); gap: 12px; }
+.pc-all:hover svg, .pc-all:focus-visible svg { transform: translateX(2px); }
+.pc-all:focus-visible { outline: 2px solid var(--cyan, #33f0ff); outline-offset: 4px; }
+.ph .pc-cases .pc-all { margin: 0; }

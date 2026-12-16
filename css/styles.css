@@ -1096,7 +1096,7 @@ html.embed .header, html.embed .mobile-menu, html.embed .skip, html.embed .reel-
 .stat-chip { display: none; }
 @media (min-width: 861px) {
   .stat-head { position: relative; z-index: 2; }
-  .stat-chip { display: none; align-items: center; gap: 10px; width: max-content; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+  .stat-chip { display: none; align-items: center; gap: 10px; width: max-content; font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
   .stat-chip i { width: 12px; height: 12px; border-radius: 50%; background: #0b0b0a; }
   .stat-list { grid-area: auto; position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: var(--radius); }
   .sl-wrap { display: block; padding: 0; }

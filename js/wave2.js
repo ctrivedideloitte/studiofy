@@ -187,7 +187,8 @@
   /* ---------- 5. how we think: the manifesto, edited in a design tool as you scroll ---------- */
   (function think() {
     const sec = $("#think"); if (!sec) return;
-    const art = $(".tk-art", sec), stage = $(".tk-stage", sec), sel = $(".tk-sel", sec), txt = $(".tk-text", sec), dim = $(".tk-dim", sec), stepLbl = $("#tkStep b", sec);
+    const art = $(".tk-art", sec), stage = $(".tk-stage", sec), railLis = $$(".tk-rail li", sec), lineB = $("#tkLine b", sec), lineS = $("#tkLine span", sec), sel = $(".tk-sel", sec), txt = $(".tk-text", sec), dim = $(".tk-dim", sec);
+    const MV = (window.SF && SF.moves) || [["Listen", ""], ["Frame", ""], ["Make", ""], ["Prove", ""]], MAP = [0, 1, 1, 2, 2, 3, 3];
     const c1 = $(".c1", sec), c2 = $(".c2", sec), rows = $$(".tk-row", sec), outs = rows.map(r => $("output", r));
     const T = [
       { name: "Start", fw: 400, ls: 0, lh: 1.5, big: false, w: "Regular 400", tr: "0%", ld: "150%", hot: -1, who: 1, at: [0.1, 0.8], say: "Fine. But nobody reads this." },
@@ -208,7 +209,9 @@
       if (i === cur) return; cur = i; const s = T[i];
       sec.dataset.step = i;
       txt.style.setProperty("--fs", (s.big ? big : 17) + "px"); txt.style.setProperty("--fw", s.fw); txt.style.setProperty("--ls", s.ls + "em"); txt.style.setProperty("--lh", s.lh);
-      stepLbl.textContent = s.name; $("#tkStep", sec).firstChild.textContent = "Decision " + pad(i + 1) + "/" + pad(T.length) + " ";
+      const mv = MAP[i]; sec.dataset.move = mv; sec.style.setProperty("--p", mv / 3);
+      railLis.forEach((li, k) => { li.classList.toggle("on", k === mv); li.classList.toggle("done", k < mv); });
+      if (lineB.dataset.m !== String(mv)) { lineB.dataset.m = mv; lineB.textContent = pad(mv + 1) + " \u00b7 " + MV[mv][0]; lineS.textContent = MV[mv][1]; lineB.parentNode.classList.remove("sw"); void lineB.offsetWidth; lineB.parentNode.classList.add("sw"); }
       outs[0].textContent = s.big ? Math.round(big) : "17"; outs[1].textContent = s.w; outs[2].textContent = s.tr; outs[3].textContent = s.ld;
       outs[4].innerHTML = '<i class="tk-swatch"></i>' + (i >= 4 ? "#33F0FF" : "#0B0B0A"); outs[5].textContent = i >= 5 ? "Scribble" : "None"; outs[6].innerHTML = i >= 6 ? '<i class="tk-swatch"></i>#0B0B0A' : "None";
       const hotSet = [[], [0], [1], [2, 3], [4], [5], [6]][i]; rows.forEach((r, k) => r.classList.toggle("hot", hotSet.includes(k)));

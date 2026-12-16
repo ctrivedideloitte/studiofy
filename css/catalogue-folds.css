@@ -1,0 +1,80 @@
+/* Service catalogue, version two: seven folds, one design. Every pillar uses the same type, the same list, the same cards and the same entrance.
+   What changes from fold to fold is only the colour of the ground. */
+.pcf { --g: #0b0b0a; --t: #fff; --ak: #33f0ff; --tagc: #33f0ff; --dot: #33f0ff;
+  position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; background: var(--g); color: var(--t);
+  padding: clamp(84px, 11.5svh, 124px) clamp(24px, 6vw, 108px) clamp(20px, 3.4svh, 44px); scroll-snap-align: start; scroll-snap-stop: always; font-family: var(--font); }
+.pcf[data-k="1"] { --ak: #c6f31e; --tagc: #c6f31e; --dot: #c6f31e; }
+.pcf[data-k="2"] { --g: #f3f2ea; --t: #0b0b0a; --ak: #0b0b0a; --tagc: #0b0b0a; --dot: #0b0b0a; }
+.pcf[data-k="3"] { --g: #33f0ff; --t: #0b0b0a; --ak: #0b0b0a; --tagc: #0b0b0a; --dot: #0b0b0a; }
+.pcf[data-k="4"] { --g: #bcbcb5; --t: #0b0b0a; --ak: #0b0b0a; --tagc: #0b0b0a; --dot: #0b0b0a; }
+.pcf[data-k="5"] { --g: #ffffff; --t: #0b0b0a; --ak: #0b0b0a; --tagc: #0b0b0a; --dot: #0b0b0a; }
+.pcf[data-k="6"] { --g: #c6f31e; --t: #0b0b0a; --ak: #0b0b0a; --tagc: #0b0b0a; --dot: #0b0b0a; }
+.pcf[data-k="7"] { }
+html.pc-snap { scroll-snap-type: y mandatory; }
+html.pc-snap .footer { scroll-snap-align: end; }
+@media (prefers-reduced-motion: reduce) { html.pc-snap { scroll-snap-type: none; } }
+.pc-rail { z-index: 60; }
+
+/* the words */
+.pcf .pcx-bar, .pcf .pcx-body { position: relative; z-index: 2; }
+.pcf .pcx-bar { margin-bottom: clamp(14px, 3.4svh, 40px); }
+.pcf .pcx-count { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.pcf .pcx-body { flex: 1; display: grid; grid-template-columns: minmax(0, 0.58fr) minmax(0, 0.42fr); column-gap: clamp(32px, 6vw, 110px); align-content: center; padding-bottom: clamp(0px, 3svh, 30px); }
+.pcf .pcx-l { display: flex; flex-direction: column; gap: clamp(16px, 3.2svh, 30px); }
+.pcf .pcx-title { margin: 0; font-size: min(4.8vw, 8.8svh); font-weight: 700; letter-spacing: -0.04em; line-height: 0.96; }
+.pcf .pcx-title .cy { color: var(--dot); }
+.pcf .pcx-tag { margin: 0; font-size: clamp(1.3rem, min(2.2vw, 4.1svh), 2.4rem); font-weight: 700; letter-spacing: -0.028em; line-height: 1.08; color: var(--tagc); }
+.pcf .pcx-svc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 2.6vw, 40px); }
+.pcf .pcx-sv { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; width: 100%; padding: clamp(12px, 2.2svh, 20px) 0; border-top: 1.5px solid color-mix(in srgb, var(--t) 30%, transparent); cursor: pointer; color: color-mix(in srgb, var(--t) 56%, transparent); transition: color 250ms; }
+.pcf .pcx-sv i { font-style: normal; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; }
+.pcf .pcx-sv b { font-size: clamp(1.05rem, min(1.4vw, 2.7svh), 1.45rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; }
+.pcf .pcx-sv:hover, .pcf .pcx-sv:focus-visible, .pcf .pcx-sv.on { color: var(--t); }
+.pcf .pcx-sv.on { border-top-color: var(--ak); }
+.pcf .pcx-sv.on i { color: var(--ak); }
+.pcf .pcx-sv:focus-visible { outline: 2px solid var(--cyan, #33f0ff); outline-offset: 2px; }
+.pcf .pc-two { display: grid; grid-template-columns: 1fr; margin-top: clamp(6px, 1.6svh, 16px); }
+.pcf .pc-two > div { padding-top: clamp(14px, 2.4svh, 22px); border-top: 1.5px solid currentColor; }
+.pcf .pc-two p { margin: 0; max-width: 40ch; font-size: clamp(0.94rem, min(1.05vw, 2.1svh), 1.06rem); line-height: 1.42; font-weight: 500; }
+.pcf .pcx-tick { display: none; }
+.pcf .pcx-r { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+.pcf .pcx-line { margin: 0; display: grid; gap: 14px; align-content: start; }
+.pcf .pcx-line small { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ak); }
+.pcf .pcx-line span { font-size: clamp(1.5rem, min(2.5vw, 4.5svh), 2.8rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.06; max-width: 18ch; }
+.pcf .pcx-line.sw { animation: pcfLine 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes pcfLine { from { opacity: 0; transform: translateY(14px); } }
+.pcf .pcx-cases { margin-bottom: 150px; }
+.pcf .pcx-cases > div { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pcf .pcx-cases .pc-lab { color: color-mix(in srgb, var(--t) 72%, transparent); }
+
+@media (min-width: 1001px) and (max-height: 800px) { .pcf .pcx-line { gap: 8px; } .pcf .pcx-line span { font-size: clamp(1.3rem, 3.5svh, 2rem); max-width: 22ch; } }
+@media (max-width: 1000px) {
+  .pcf .pcx-body { grid-template-columns: 1fr; row-gap: 32px; } .pcf .pcx-svc { grid-template-columns: 1fr; } .pcf .pcx-cases { margin-bottom: 40px; }
+  .pcf .pcx-title { font-size: clamp(2.5rem, 11vw, 4.4rem); } .pcf .pcx-line span { max-width: none; font-size: clamp(1.4rem, 6vw, 2rem); }
+}
+@media (max-width: 560px) { .pcf .pcx-cases > div { grid-template-columns: 1fr; } }
+
+/* one entrance for every fold: the words rise in turn */
+@media (prefers-reduced-motion: no-preference) {
+  .pcf .pcx-bar, .pcf .pcx-title, .pcf .pcx-tag, .pcf .pcx-svc li, .pcf .pc-two > div, .pcf .pcx-line, .pcf .pcx-cases { opacity: 0; transform: translateY(26px); transition: opacity 200ms, transform 200ms; }
+  .pcf.open .pcx-bar, .pcf.open .pcx-title, .pcf.open .pcx-tag, .pcf.open .pcx-svc li, .pcf.open .pc-two > div, .pcf.open .pcx-line, .pcf.open .pcx-cases { opacity: 1; transform: none; transition: opacity 800ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
+  .pcf.open .pcx-bar { --d: 100ms; } .pcf.open .pcx-title { --d: 180ms; } .pcf.open .pcx-tag { --d: 300ms; }
+  .pcf.open .pcx-svc li:nth-child(1) { --d: 420ms; } .pcf.open .pcx-svc li:nth-child(2) { --d: 490ms; } .pcf.open .pcx-svc li:nth-child(3) { --d: 560ms; } .pcf.open .pcx-svc li:nth-child(4) { --d: 630ms; }
+  .pcf.open .pc-two > div { --d: 720ms; } .pcf.open .pcx-line { --d: 400ms; } .pcf.open .pcx-cases { --d: 560ms; }
+}
+
+/* the top and bottom match the other pages: a page head, a closing row, and the one-word sign-off before the footer */
+html.pc-snap .pcf-head, html.pc-snap .pcf-end, html.pc-snap .bookend { scroll-snap-align: start; }
+.pcf-head { padding-bottom: clamp(48px, 8vw, 110px); }
+.pcf-end { padding-top: clamp(60px, 9vw, 140px); padding-bottom: 0; }
+.pc-rail { transition: opacity 300ms; }
+.pc-rail.away { opacity: 0; pointer-events: none; }
+
+/* the two tabs: Quick view (the photo folds) and Explore (the colour folds) share the head, the closing row and the sign-off */
+#pcExplore { display: none; }
+html.pc-v2 #pcQuick { display: none; }
+html.pc-v2 #pcExplore { display: block; }
+.pcx-switch { position: fixed; z-index: 95; right: clamp(16px, 2.4vw, 36px); top: 20px; display: flex; padding: 4px; border-radius: 99px; background: rgba(11, 11, 10, 0.78); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); font-family: var(--font); }
+.pcx-switch button { font: 700 0.8rem/1 var(--font); color: #fff; background: none; border: 0; padding: 11px 16px; border-radius: 99px; cursor: pointer; transition: background 250ms, color 250ms; }
+.pcx-switch button[aria-selected="true"] { background: var(--lime, #c6f31e); color: #0b0b0a; }
+.pcx-switch button:focus-visible { outline: 2px solid var(--cyan, #33f0ff); outline-offset: 2px; }
+@media (max-width: 1000px) { .pcx-switch { position: absolute; top: 84px; right: auto; left: 50%; transform: translateX(-50%); } }

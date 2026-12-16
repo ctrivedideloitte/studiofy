@@ -1,0 +1,66 @@
+/* Service catalogue, final: every pillar is the same calm fold. A full-bleed photograph, darkened from the left, with the words resting on it. */
+.pc-fold.ph { background: #0b0b0a; color: #fff; }
+.ph .pc-bg { position: absolute; inset: 0; z-index: 0; margin: 0; overflow: hidden; background: #1a1a18; }
+.ph .pc-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph .pc-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 11, 10, 0.97) 0%, rgba(11, 11, 10, 0.92) 50%, rgba(11, 11, 10, 0.62) 100%); }
+.ph .pc-in { position: static; z-index: auto; grid-template-columns: minmax(0, 0.7fr) minmax(0, 0.3fr); grid-template-rows: auto 1fr; align-items: center; }
+.ph .pc-top, .ph .b-text { position: relative; z-index: 2; }
+.ph .b-text { grid-column: 1; display: flex; flex-direction: column; gap: clamp(10px, 2svh, 18px); }
+.ph .pc-title { font-size: min(5vw, 9.2svh); }
+.ph .pc-tag { color: var(--cyan, #33f0ff); }
+.ph .pc-svc.tight { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 2.6vw, 40px); }
+.ph .pc-svc.tight li { padding: clamp(8px, 1.5svh, 13px) 0; }
+.ph .pc-two { margin-top: clamp(4px, 1.2svh, 12px); }
+@media (min-width: 1001px) and (max-height: 800px) { .ph .pc-desc { display: none; } .ph .pc-svc.tight span { font-size: 0.8rem; } }
+@media (max-width: 1000px) {
+  .ph .pc-in { grid-template-columns: 1fr; } .ph .pc-bg::after { background: rgba(11, 11, 10, 0.92); }
+  .ph .pc-svc.tight { grid-template-columns: 1fr; } .ph .pc-title { font-size: clamp(2.5rem, 11vw, 4.4rem); }
+}
+
+/* Motion: each fold settles in as you arrive. The photograph eases out of a slow zoom, then the words rise in one after another. Only with JS and only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  html.pc-snap { scroll-snap-type: y mandatory; }
+  html.pc-snap .pc-fold { scroll-snap-stop: always; }
+  html.pc-snap .footer { scroll-snap-align: end; }
+  .pc-js .ph .pc-bg img { transform: scale(1.14); transition: transform 1900ms cubic-bezier(0.16, 0.7, 0.2, 1); will-change: transform; }
+  .pc-js .ph.in-view .pc-bg img { transform: scale(1); }
+  .pc-js .ph .pc-top, .pc-js .ph .pc-title, .pc-js .ph .pc-tag, .pc-js .ph .pc-desc, .pc-js .ph .pc-svc li, .pc-js .ph .pc-two > div {
+    opacity: 0; transform: translateY(26px); transition: opacity 260ms ease, transform 260ms ease;
+  }
+  .pc-js .ph.in-view .pc-top, .pc-js .ph.in-view .pc-title, .pc-js .ph.in-view .pc-tag, .pc-js .ph.in-view .pc-desc, .pc-js .ph.in-view .pc-svc li, .pc-js .ph.in-view .pc-two > div {
+    opacity: 1; transform: none; transition: opacity 800ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+  }
+  .pc-js .ph .pc-top { --d: 80ms; } .pc-js .ph .pc-title { --d: 180ms; } .pc-js .ph .pc-tag { --d: 300ms; } .pc-js .ph .pc-desc { --d: 400ms; }
+  .pc-js .ph .pc-svc li:nth-child(1) { --d: 500ms; } .pc-js .ph .pc-svc li:nth-child(2) { --d: 580ms; } .pc-js .ph .pc-svc li:nth-child(3) { --d: 660ms; } .pc-js .ph .pc-svc li:nth-child(4) { --d: 740ms; }
+  .pc-js .ph .pc-two > div:nth-child(1) { --d: 840ms; } .pc-js .ph .pc-two > div:nth-child(2) { --d: 920ms; }
+  /* the cyan full stop pops in last */
+  .pc-js .ph .pc-title .cy { display: inline-block; transform: scale(0); transition: transform 300ms; }
+  .pc-js .ph.in-view .pc-title .cy { transform: scale(1); transition: transform 600ms cubic-bezier(0.3, 1.8, 0.4, 1) 650ms; }
+  /* the photograph drifts a little slower than the page, where the browser supports scroll-linked motion */
+  @supports (animation-timeline: view()) {
+    .ph .pc-bg { animation: pcDrift linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    @keyframes pcDrift { from { transform: translateY(-4%); } to { transform: translateY(4%); } }
+    .ph .pc-bg { inset: -5% 0; }
+  }
+}
+
+/* Projects: two real case studies sit beside each pillar. They open in the same pop-up as the cards on the home page. */
+.ph .pc-cases { position: relative; z-index: 2; grid-column: 2; grid-row: 2; align-self: center; justify-self: end; width: min(100%, 320px); display: grid; gap: 14px; margin-right: clamp(0px, 2vw, 28px); margin-bottom: clamp(0px, 8svh, 80px); }
+.ph .pc-cases .pc-lab { color: rgba(255, 255, 255, 0.7); }
+.pc-case { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; isolation: isolate; color: #fff; background: #1a1a18; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.pc-case img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pc-case::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(11, 11, 10, 0.9) 0%, rgba(11, 11, 10, 0.25) 70%, rgba(11, 11, 10, 0.1) 100%); }
+.pc-case:hover img, .pc-case:focus-visible img { transform: scale(1.06); }
+.pc-case:focus-visible { outline: 2px solid var(--cyan, #33f0ff); outline-offset: 3px; }
+.pc-ct { position: absolute; left: 14px; top: 12px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; background: rgba(11, 11, 10, 0.6); }
+.pc-case b { position: absolute; left: 14px; right: 60px; bottom: 12px; font-size: 1.05rem; font-weight: 700; line-height: 1.12; letter-spacing: -0.01em; }
+.pc-go { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; background: var(--lime, #c6f31e); color: #0b0b0a; display: grid; place-items: center; transition: transform 300ms; }
+.pc-case:hover .pc-go { transform: rotate(-45deg) scale(1.08); }
+@media (max-height: 800px) and (min-width: 1001px) { .ph .pc-cases { width: 236px; gap: 10px; margin-bottom: 120px; } .pc-case b { font-size: 0.95rem; } }
+@media (max-width: 1000px) { .ph .pc-cases { grid-column: 1; grid-row: auto; justify-self: stretch; width: auto; grid-template-columns: 1fr 1fr; margin: 24px 0 0; } .ph .pc-cases .pc-lab { grid-column: 1 / -1; } .ph .pc-in { grid-template-rows: auto auto auto; } }
+@media (max-width: 560px) { .ph .pc-cases { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pc-js .ph .pc-cases > * { opacity: 0; transform: translateY(26px); transition: opacity 260ms ease, transform 260ms ease; }
+  .pc-js .ph.in-view .pc-cases > * { opacity: 1; transform: none; transition: opacity 800ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
+  .pc-js .ph .pc-cases > :nth-child(1) { --d: 700ms; } .pc-js .ph .pc-cases > :nth-child(2) { --d: 800ms; } .pc-js .ph .pc-cases > :nth-child(3) { --d: 900ms; } .pc-js .ph .pc-cases > :nth-child(4) { --d: 1000ms; }
+}

@@ -1,0 +1,37 @@
+/* The team (home, js/teamwall.js): the "250" made of dots, a lens that turns dots into portraits, and chips that sort the dots into crafts.
+   The earlier bubble wall is kept as css/teamwall-v1.css. */
+.tw-sec { position: relative; height: max(100svh, 780px); background: var(--ink, #0b0b0a); color: #fff; }
+.tw-sticky { position: relative; height: 100%; overflow: hidden; }
+.tw-cv { position: absolute; inset: 0; z-index: 1; touch-action: pan-y; }
+.tw-top { position: absolute; left: var(--gutter, 2.986vw); right: var(--gutter, 2.986vw); top: clamp(70px, 9vh, 110px); z-index: 3; pointer-events: none; }
+.tw-title { margin: 0; font: 700 clamp(2.6rem, 5.8vw, 6.8rem)/1 var(--font); letter-spacing: -0.035em; }
+.tw-dot { color: var(--cyan, #33f0ff); }
+.tw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(14px, 2vh, 24px); pointer-events: auto; }
+.tw-chips .chip { height: 36px; padding: 0 15px; font: 500 0.88rem/1 var(--font); color: #fff; background: rgba(11, 11, 10, 0.55); border: 0; cursor: pointer; white-space: nowrap; }
+.tw-chips .chip[aria-pressed="true"] { color: var(--ink, #0b0b0a); background: var(--lime, #c6f31e); }
+
+/* craft names under each cluster */
+.tw-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.tw-lab { position: absolute; left: 0; top: 0; text-align: center; display: flex; align-items: baseline; justify-content: center; gap: 10px; opacity: 0; transform: translateY(8px); transition: opacity 500ms var(--ease, ease) 250ms, transform 500ms var(--ease, ease) 250ms; font: 600 clamp(0.88rem, 1.05vw, 1.05rem)/1.2 var(--font); color: rgba(255, 255, 255, 0.55); }
+.tw-lab span { font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.7; }
+.tw-lab.on { opacity: 1; transform: none; }
+.tw-lab.sel { color: #fff; }
+.tw-lab.sel span { color: var(--lime, #c6f31e); opacity: 1; }
+
+/* the name that follows the lens, and the line at the bottom */
+.tw-tip { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; padding: 7px 13px; border-radius: 99px; background: var(--lime, #c6f31e); color: var(--ink, #0b0b0a); font: 600 0.82rem/1 var(--font); white-space: nowrap; opacity: 0; transition: opacity 200ms ease; }
+.tw-tip.on { opacity: 1; }
+.tw-info { position: absolute; left: var(--gutter, 2.986vw); right: var(--gutter, 2.986vw); bottom: clamp(24px, 5vh, 48px); margin: 0; z-index: 3; max-width: 64ch; font: 500 clamp(0.95rem, 1.1vw, 1.1rem)/1.4 var(--font); color: rgba(255, 255, 255, 0.72); }
+.tw-info b { color: #fff; font-weight: 700; }
+.tw-info a { margin-left: 6px; color: #fff; white-space: nowrap; }
+.tw-info a:hover { color: var(--lime, #c6f31e); }
+
+@media (max-width: 700px) {
+  .tw-sec { height: max(100svh, 760px); }
+  .tw-top { top: 76px; }
+  .tw-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter, 20px) * -1); padding-inline: var(--gutter, 20px); scrollbar-width: none; }
+  .tw-chips::-webkit-scrollbar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tw-lab, .tw-tip { transition: none; } }
+
+.in-team .reel-chip { opacity: 0; pointer-events: none; transform: translateY(20px); }
